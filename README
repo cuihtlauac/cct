@@ -1,0 +1,21 @@
+This repository contains the course notes of Gérard Huet 
+"Constructive Computation Theory" on lambda calculus.
+
+These notes were used for my MPRI Master course in the 90's.
+
+If you want to read the notes, inspect CCT.pdf.
+If you want to execute the corresponding code, install Objective Caml,
+available from site http://caml.inria.fr/ocaml/ 
+(must include camlp4 preprocessor library). 
+and execute:
+
+make clean
+make depend
+make test
+make toplevel
+
+You are now in an Ocaml toplevel loop, expecting revised syntax input.
+You may then execute all examples in the course. Try for instance:
+bohm (_Y,_Ack); 
+
+
