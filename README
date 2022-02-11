@@ -12,7 +12,6 @@ and execute:
 make clean
 make depend
 make test
-make toplevel
 
 You are now in an Ocaml toplevel loop, expecting revised syntax input.
 You may then execute all examples in the course. Try for instance:

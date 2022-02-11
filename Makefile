@@ -66,7 +66,7 @@ depend: $(SOURCES) $(SYNTAX)
 	mv .depend.new .depend
 
 clean:
-	rm -f *.cmo *.cmi *.cmx *.ppi *.ppo *.o
+	rm -f *.cmo *.cmi *.cmx *.ppi *.ppo *.o *.exe
 
 .SUFFIXES: .ml .mli .cmx .cmo .cmi
 
