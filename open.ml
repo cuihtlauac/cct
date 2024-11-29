@@ -1,5 +1,5 @@
 open Util;
-open Lambda;
+open Lambda_;
 open Expression;
 open Term;
 open Examples;

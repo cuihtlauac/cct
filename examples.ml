@@ -10,11 +10,11 @@
 #load "./util.cmo";
 #load "./term.cmo";
 #load "./expression.cmo";
-#load "./lambda.cmo";
+#load "./lambda_.cmo";
 
 open Term;
 open Expression;
-open Lambda;
+open Lambda_;
 
 (* Standard combinators *)
 value _I = <<[x]x>>                (* Identity *)
