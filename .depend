@@ -4,49 +4,49 @@ term.cmo : util.cmo
 term.cmx : util.cmx
 expression.cmo : util.cmo term.cmo
 expression.cmx : util.cmx term.cmx
-lambda.cmo : term.cmo expression.cmo
-lambda.cmx : term.cmx expression.cmx
-examples.cmo : term.cmo lambda.cmo expression.cmo
-examples.cmx : term.cmx lambda.cmx expression.cmx
-arith.cmo : util.cmo term.cmo lambda.cmo expression.cmo examples.cmo
-arith.cmx : util.cmx term.cmx lambda.cmx expression.cmx examples.cmx
-arith1.cmo : util.cmo term.cmo lambda.cmo expression.cmo examples.cmo \
+lambda_.cmo : term.cmo expression.cmo
+lambda_.cmx : term.cmx expression.cmx
+examples.cmo : term.cmo lambda_.cmo expression.cmo
+examples.cmx : term.cmx lambda_.cmx expression.cmx
+arith.cmo : util.cmo term.cmo lambda_.cmo expression.cmo examples.cmo
+arith.cmx : util.cmx term.cmx lambda_.cmx expression.cmx examples.cmx
+arith1.cmo : util.cmo term.cmo lambda_.cmo expression.cmo examples.cmo \
     arith.cmo
-arith1.cmx : util.cmx term.cmx lambda.cmx expression.cmx examples.cmx \
+arith1.cmx : util.cmx term.cmx lambda_.cmx expression.cmx examples.cmx \
     arith.cmx
-recursion.cmo : util.cmo term.cmo lambda.cmo expression.cmo examples.cmo \
+recursion.cmo : util.cmo term.cmo lambda_.cmo expression.cmo examples.cmo \
     arith.cmo
-recursion.cmx : util.cmx term.cmx lambda.cmx expression.cmx examples.cmx \
+recursion.cmx : util.cmx term.cmx lambda_.cmx expression.cmx examples.cmx \
     arith.cmx
-reduction.cmo : util.cmo term.cmo lambda.cmo expression.cmo
-reduction.cmx : util.cmx term.cmx lambda.cmx expression.cmx
-redexes.cmo : util.cmo term.cmo reduction.cmo lambda.cmo expression.cmo
-redexes.cmx : util.cmx term.cmx reduction.cmx lambda.cmx expression.cmx
-cube.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda.cmo \
+reduction.cmo : util.cmo term.cmo lambda_.cmo expression.cmo
+reduction.cmx : util.cmx term.cmx lambda_.cmx expression.cmx
+redexes.cmo : util.cmo term.cmo reduction.cmo lambda_.cmo expression.cmo
+redexes.cmx : util.cmx term.cmx reduction.cmx lambda_.cmx expression.cmx
+cube.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda_.cmo \
     expression.cmo
-cube.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda.cmx \
+cube.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda_.cmx \
     expression.cmx
-derivation.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda.cmo \
+derivation.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda_.cmo \
     expression.cmo cube.cmo
-derivation.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda.cmx \
+derivation.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda_.cmx \
     expression.cmx cube.cmx
-develop.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda.cmo \
+develop.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda_.cmo \
     expression.cmo derivation.cmo cube.cmo
-develop.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda.cmx \
+develop.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda_.cmx \
     expression.cmx derivation.cmx cube.cmx
-standard.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda.cmo \
+standard.cmo : util.cmo term.cmo reduction.cmo redexes.cmo lambda_.cmo \
     expression.cmo derivation.cmo cube.cmo
-standard.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda.cmx \
+standard.cmx : util.cmx term.cmx reduction.cmx redexes.cmx lambda_.cmx \
     expression.cmx derivation.cmx cube.cmx
 eta.cmo : util.cmo term.cmo reduction.cmo
 eta.cmx : util.cmx term.cmx reduction.cmx
-bohm.cmo : util.cmo term.cmo reduction.cmo lambda.cmo expression.cmo \
+bohm.cmo : util.cmo term.cmo reduction.cmo lambda_.cmo expression.cmo \
     examples.cmo eta.cmo arith.cmo
-bohm.cmx : util.cmx term.cmx reduction.cmx lambda.cmx expression.cmx \
+bohm.cmx : util.cmx term.cmx reduction.cmx lambda_.cmx expression.cmx \
     examples.cmx eta.cmx arith.cmx
 open.cmo : util.cmo term.cmo standard.cmo reduction.cmo redexes.cmo \
-    lambda.cmo expression.cmo examples.cmo eta.cmo develop.cmo derivation.cmo \
+    lambda_.cmo expression.cmo examples.cmo eta.cmo develop.cmo derivation.cmo \
     cube.cmo bohm.cmo arith.cmo
 open.cmx : util.cmx term.cmx standard.cmx reduction.cmx redexes.cmx \
-    lambda.cmx expression.cmx examples.cmx eta.cmx develop.cmx derivation.cmx \
+    lambda_.cmx expression.cmx examples.cmx eta.cmx develop.cmx derivation.cmx \
     cube.cmx bohm.cmx arith.cmx

@@ -10,7 +10,7 @@
 open Util;
 open Term;
 open Expression;
-open Lambda;
+open Lambda_;
 open Reduction;
 open Redexes;
 

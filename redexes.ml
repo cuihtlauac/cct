@@ -11,7 +11,7 @@ open Format;
 open Util;
 open Term;
 open Expression;
-open Lambda;
+open Lambda_;
 open Reduction;
 open Camlp4.PreCast;
 open Syntax;

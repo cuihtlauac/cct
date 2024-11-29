@@ -2,9 +2,9 @@
 
 SERVICE=.ocamlinit .depend
 
-SYNTAX=util.cmo term.cmo expression.cmo lambda.cmo 
+SYNTAX=util.cmo term.cmo expression.cmo lambda_.cmo
 
-SOURCES=util.ml term.ml expression.ml lambda.ml examples.ml arith.ml arith1.ml recursion.ml reduction.ml redexes.ml cube.ml derivation.ml develop.ml standard.ml eta.ml bohm.ml open.ml
+SOURCES=util.ml term.ml expression.ml lambda_.ml examples.ml arith.ml arith1.ml recursion.ml reduction.ml redexes.ml cube.ml derivation.ml develop.ml standard.ml eta.ml bohm.ml open.ml
 
 INFOS=README ENTETE LICENSE 
 
@@ -16,7 +16,7 @@ COMPILEI=ocamlc -pp "camlp4rf" -I +camlp4 -c
 
 LINK=ocamlopt -I $(ZEN) -I +camlp4 Camlp4.cmxa
 
-all: util.cmo lambda.cmo expression.cmo term.cmo examples.cmo arith.cmo arith1.cmo recursion.cmo reduction.cmo redexes.cmo cube.cmo derivation.cmo develop.cmo standard.cmo eta.cmo bohm.cmo
+all: util.cmo lambda_.cmo expression.cmo term.cmo examples.cmo arith.cmo arith1.cmo recursion.cmo reduction.cmo redexes.cmo cube.cmo derivation.cmo develop.cmo standard.cmo eta.cmo bohm.cmo
 
 # Toplevel linking the library. 
 top: $(SOURCES:.ml=.cmo)
@@ -38,7 +38,7 @@ LICENSE:
 
 # #use "test.ml"; in order to test/debug the course notes
 # .ocamlinit ought to contain lines: #load "dynlink.cma";; #load "camlp4r.cma";; 
-test: util.cmo term.cmo expression.cmo lambda.cmo examples.cmo arith.cmo arith1.cmo recursion.cmo reduction.cmo redexes.cmo cube.cmo derivation.cmo develop.cmo standard.cmo eta.cmo bohm.cmo
+test: util.cmo term.cmo expression.cmo lambda_.cmo examples.cmo arith.cmo arith1.cmo recursion.cmo reduction.cmo redexes.cmo cube.cmo derivation.cmo develop.cmo standard.cmo eta.cmo bohm.cmo
 	(cat test.ml; cat -) | ocaml 
 
 doc: CCT.tex

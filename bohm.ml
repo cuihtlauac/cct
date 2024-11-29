@@ -11,12 +11,12 @@
 #load "./util.cmo";
 #load "./term.cmo";
 #load "./expression.cmo";
-#load "./lambda.cmo";
+#load "./lambda_.cmo";
 
 open Util;
 open Term;
 open Expression;
-open Lambda;
+open Lambda_;
 open Reduction;
 open Eta;
 open Examples;
