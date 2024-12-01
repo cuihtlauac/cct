@@ -8,6 +8,10 @@
 (**************************************************************************)
 (*****  Test Suite  *****)
 (*****  1.  Syntax  *****)
+#load "util.cmo";;
+#load "term.cmo";;
+#load "expression.cmo";;
+#load "lambda_.cmo";;
 open Util
 
 open Term
@@ -96,6 +100,11 @@ let _ =
                      (Apply ((Lambda ("u", (Var "u"))), (Var "z")))))))))))
 
 (*****  2.  Examples  *****)
+;;
+#load "examples.cmo";;
+#load "arith.cmo";;
+#load "arith1.cmo";;
+#load "recursion.cmo";;
 open Examples
 
 open Arith
@@ -310,6 +319,8 @@ assert (godel _Fix = 6941718342796165477078794502929179108365127687513804648);
 let _ = assert ((kleene _Delta) = (church (godel _Delta)))
 
 (*****  3.  Beta reduction  *****)
+;;
+#load "reduction.cmo";;
 open Reduction
 
 let _ =
@@ -401,6 +412,8 @@ let _ =
 (*   _________________    ^
                      ________            ^  *)
 (*****  4.  Derivations  *****)
+;;
+#load "redexes.cmo";;
 open Redexes
 
 let _ =
@@ -408,6 +421,8 @@ let _ =
     ((msubst (MAbs (MRef 0)) (MAbs (MApp (false, (MRef 0), (MRef 1))))) =
        (MAbs (MApp (false, (MRef 0), (MAbs (MRef 0))))))
 
+;;
+#load "cube.cmo";;
 open Cube
 
 let _ =
@@ -420,6 +435,8 @@ and e = mark "[y](#[x]x y)"
 
 let _ = assert (((derive r1 r2) = e) && ((derive r2 r1) = e))
 
+;;
+#load "derivation.cmo";;
 open Derivation
 
 let t =
@@ -451,6 +468,8 @@ let _ =
                [ "[x]([y](y y) [z](#[u]z x))"; "[x](#[y](y y) [z]z)" ])))))
 
 (*****  5.  Developments  *****)
+;;
+#load "develop.cmo";;
 open Develop
 
 let e1 = mark "[u]([z](z z) [y](#[x]y u))"
@@ -503,6 +522,8 @@ let _ = assert ((bound e) = 12)
 let _ = assert (decreasing (set_weight e))
 
 (*****  6.  Standardisation  *****)
+;;
+#load "standard.cmo";;
 open Standard
 
 let t =
@@ -545,6 +566,9 @@ let _ =
   assert (let u = [ A R ] in (is_relevant d' u) && (not (is_relevant d u)))
 
 (*****  7.  Separation  *****)
+;;
+#load "eta.cmo";;
+#load "bohm.cmo";;
 open Eta
 
 open Bohm
@@ -891,3 +915,4 @@ let _ =
                     (Var "x"))))))))))
 
 
+;;
