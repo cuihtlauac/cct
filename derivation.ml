@@ -2,9 +2,9 @@
 (*                                                                        *)
 (*                          The Lambda Library                            *)
 (*                                                                        *)
-(*                              Gérard Huet                               *)
+(*                              GÃ©rard Huet                               *)
 (*                                                                        *)
-(* ©2002 Institut National de Recherche en Informatique et en Automatique *)
+(* Â©2002 Institut National de Recherche en Informatique et en Automatique *)
 (**************************************************************************)
 
 open Util;
