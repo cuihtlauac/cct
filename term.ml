@@ -7,7 +7,7 @@
 (* ©2002 Institut National de Recherche en Informatique et en Automatique *)
 (**************************************************************************)
 open Util
-  
+
 (* term : abstract syntax *)
 type term =
   | Ref of int
@@ -19,9 +19,9 @@ type term =
 (* application (t u)            *)
 let abs t = Abs t
 and app f x = App (f, x)
-  
+
 let abstract n = iter abs n
-  
+
 (***********)
 (* Closure *)
 (***********)
@@ -31,9 +31,9 @@ let rec valid_at_depth n =
   | Ref m -> m < n
   | Abs t -> valid_at_depth (n + 1) t
   | App (t, u) -> (valid_at_depth n t) && (valid_at_depth n u)
-  
+
 let closed_term = valid_at_depth 0
-  
+
 (* (valid_at_depth n t) <=> (closed_term (abstract n t)) *)
 let min_context_depth =
   let rec min_rec n =
@@ -42,9 +42,9 @@ let min_context_depth =
     | Abs t -> min_rec (n + 1) t
     | App (t, u) -> max (min_rec n t) (min_rec n u)
   in min_rec 0
-  
+
 let closure t = abstract (min_context_depth t) t
-  
+
 (****************)
 (* Substitution *)
 (****************)
@@ -63,11 +63,11 @@ let lift n =
       | App (t, u) -> App ((lift_k t), (lift_k u))
     in lift_k
   in lift_rec 0
-  
+
 let _ =
   assert
     ((lift 1 (Abs (App ((Ref 0), (Ref 1))))) = (Abs (App ((Ref 0), (Ref 2)))))
-  
+
 (* The substitution function. Let n,t,u be such that (valid_at_depth (n+1) t)
    and (valid_at_depth n u). We substitute u for Ref(1) in t by (subst u t).
    The typical case is ([x]t u), which beta-reduces to (subst u t). *)
@@ -82,8 +82,8 @@ let subst w =
     | (* free variables *) Abs t -> Abs (subst_w (n + 1) t)
     | App (t, u) -> App ((subst_w n t), (subst_w n u))
   in subst_w 0
-  
-(* Example: 
+
+(* Example:
   let f = <<[x][y](y [z](x z))>>
   and x = <<[z]z>> in
   match f with [ Abs body -> subst x body | _ -> fail() ];
@@ -103,7 +103,7 @@ let rec hnf =
   | Abs t -> Abs (hnf t)
   | App (t, u) ->
       (match hnf t with | Abs w -> hnf (subst u w) | h -> App (h, u))
-  
+
 (* A term t is said to be defined or solvable if hnf(t) terminates *)
 (* b. Weak reduction *)
 (* Weak head normal form *)
@@ -112,7 +112,7 @@ let rec whnf =
   | App (t, u) ->
       (match whnf t with | Abs w -> whnf (subst u w) | h -> App (h, u))
   | x -> x
-  
+
 (* 1.2. Normal form *)
 (* a. Strong reduction *)
 (* Normal-order normal form *)
@@ -122,7 +122,7 @@ let rec nf =
   | Abs t -> Abs (nf t)
   | App (t, u) ->
       (match hnf t with | Abs w -> nf (subst u w) | h -> App ((nf h), (nf u)))
-  
+
 (* b. Weak reduction *)
 (* Weak normal form - not usual *)
 let rec wnf =
@@ -132,7 +132,7 @@ let rec wnf =
        | Abs w -> wnf (subst u w)
        | h -> App ((wnf h), (wnf u)))
   | x -> x
-  
+
 (* 2. Applicative order or call by value or eager evaluation *)
 (* a. Strong reduction *)
 (* Applicative-order normal form *)
@@ -146,7 +146,7 @@ let rec vnf =
         (match whnf t with
          | (* whnf ! *) Abs w -> vnf (subst v w)
          | h -> App ((vnf h), v))
-  
+
 (* b. Weak reduction *)
 (* Applicative-order weak normal form *)
 let rec vwnf =
@@ -155,7 +155,7 @@ let rec vwnf =
       let vx = vwnf x
       in (match vwnf f with | Abs t -> vwnf (subst vx t) | t -> App (t, vx))
   | t -> t
-  
+
 (* Note: ML basically uses the vwnf evaluation strategy *)
 (**************************************)
 (* Lambda conversion by normalisation *)
@@ -166,5 +166,5 @@ let rec conv t s =
   | (Abs t, Abs s) -> conv t s
   | (App (t1, t2), App (s1, s2)) -> (conv t1 s1) && (conv t2 s2)
   | _ -> false
-  
+
 

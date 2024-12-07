@@ -7,11 +7,11 @@
 (* ©2002 Institut National de Recherche en Informatique et en Automatique *)
 (**************************************************************************)
 open Util
-  
+
 open Term
-  
+
 open Reduction
-  
+
 (******************)
 (* Eta conversion *)
 (******************)
@@ -23,7 +23,7 @@ let is_eta_redex t u =
   | Abs (App (f, (Ref 0))) ->
       (try let _ = unlift1 f in true with | Occurs_free -> false)
   | _ -> false
-  
+
 (* eta reduction *)
 let eta_reduce t u =
   match subterm (t, u) with
@@ -31,13 +31,13 @@ let eta_reduce t u =
       (try replace (unlift1 f) (t, u)
        with | Occurs_free -> error "Not an eta redex")
   | _ -> error "Not an eta redex"
-  
+
 (* Lemma. Eta reduction is confluent. *)
 let eta_redexes t = List.filter (is_eta_redex t) (dom t)
-  
+
 let ered t = List.map (eta_reduce t) (eta_redexes t)
-  
+
 (* eta_conv is the equivalence closure of eta reduction. *)
 let eta_conv = common_reduct ered
-  
+
 

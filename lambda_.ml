@@ -7,21 +7,21 @@
 (* ©2002 Institut National de Recherche en Informatique et en Automatique *)
 (**************************************************************************)
 open Term
-  
+
 open Expression
-  
+
 open Camlp4.PreCast
-  
+
 open Syntax
-  
+
 (* The following grammar allows ML expressions and patterns for
    pure lambda expressions (concrete syntax)
    and closed pure lambda terms (abstract syntax with de Bruijn indexes) *)
 module Gram = MakeGram(Lexer)
-  
+
 let term_exp_eoi = Gram.Entry.mk "term"
 and expr_exp_eoi = Gram.Entry.mk "lambda"
-  
+
 let _ =
   let _ = (term_exp_eoi : 'term_exp_eoi Gram.Entry.t)
   and _ = (expr_exp_eoi : 'expr_exp_eoi Gram.Entry.t) in
@@ -193,25 +193,25 @@ let _ =
                          in Ast.ExId (_loc, (Ast.IdLid (_loc, ("_" ^ x)))) :
                           'exp_antiquot)))) ]) ]))
           ()))
-  
+
 let expr_exp = Gram.parse_string expr_exp_eoi
 and term_exp = Gram.parse_string term_exp_eoi
-  
+
 let expand_expr loc _ s = expr_exp loc s
 and expand_term loc _ s = term_exp loc s
 and expand_str_item_expr loc _ s = Ast.StExp (loc, (expr_exp loc s))
 and expand_str_item_term loc _ s = Ast.StExp (loc, (term_exp loc s))
-  
+
 let _ = Quotation.add "expr" Quotation.DynAst.expr_tag expand_expr
-  
+
 let _ = Quotation.add "term" Quotation.DynAst.expr_tag expand_term
-  
+
 let _ =
   Quotation.add "expr" Quotation.DynAst.str_item_tag expand_str_item_expr
-  
+
 let _ =
   Quotation.add "term" Quotation.DynAst.str_item_tag expand_str_item_term
-  
+
 let _ = Quotation.default := "term"
-  
+
 

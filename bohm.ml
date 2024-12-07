@@ -8,21 +8,21 @@
 (**************************************************************************)
 (* To parse quotations in assertions *)
 open Util
-  
+
 open Term
-  
+
 open Expression
-  
+
 open Lambda_
-  
+
 open Reduction
-  
+
 open Eta
-  
+
 open Examples
-  
+
 open Arith
-  
+
 (* We are now convinced of the correctness of the normal interpreter.
    However, it is not reasonable computationally to iterate the search
    for the left-most outermost redex repeatedly from the top of the term,
@@ -32,7 +32,7 @@ open Arith
 (* Head normal forms *)
 (* A term t of the form [x1, ..., xn](x t1 ... tp) is called a head normal form.
    Note that if red t s, then s = [x1, ..., xn](x s1 ... sp).
-   Thus n,x,and p are invariant by beta-reduction. 
+   Thus n,x,and p are invariant by beta-reduction.
 
 Remark. Every term is either a head normal form, or of the form:
  [x1, ..., xn](r t1 ... tp), with r a redex. In the second case,
@@ -52,11 +52,11 @@ let head_normal =
          | a :: r -> head n r (subst a t))
     | App (f, x) -> head n (x :: args) f
   in head 0 []
-  
+
 (* We say that a term t is defined iff head_normal(t) terminates.
 Proposition. If (f x) is defined, so is f. If [x]t is defined, so is t. *)
 (* Proposition. If M is defined, the normal reduction issued from t has an
-initial sequence which reduces t to s=(hnf t), and s is the first head 
+initial sequence which reduces t to s=(hnf t), and s is the first head
 normal form in the reduction sequence. *)
 (******************)
 (* Solvable terms *)
@@ -69,7 +69,7 @@ a1 a2 ... an such that conv (|t| a1 ... an) I.
 Theorem of Wadsworth. A term is defined iff it is solvable.
 
 Proof. Let t be a term, which we may assumed to be closed.
-If it is solvable, it is defined, by standardisation and the proposition 
+If it is solvable, it is defined, by standardisation and the proposition
 above. Conversely, let us assume t red [x1, ..., xn](x t1 ... tp).
 Taking K_ p = [x, y1, ..., yp]x, and KpI = K_ p _I, we get:
 (t KpI_1 ... KpI_n) red (Kp_I t1 ... tp) red I. *)
@@ -82,12 +82,12 @@ type normal = | Normal of (int * int * (normal list))
 let rec norm t =
   match head_normal t with
   | Head ((n, x, args)) -> Normal ((n, x, (List.map norm args)))
-  
-(* Discussion. Now norm (or equivalently nf as a function mapping 
+
+(* Discussion. Now norm (or equivalently nf as a function mapping
 terms to terms) looks for redexes in a top-down manner, but without
 exploring the initial part of the term which is formed by layers of head
 normal forms, and which is invariant. But these procedures will loop on
-terms without normal forms. 
+terms without normal forms.
 
 We shall now see how to compute progressively
 successive approximations of a term, in a potentially infinite structure
@@ -100,7 +100,7 @@ The Bohm tree is the generalisation of normal forms to infinite trees. *)
 (* A Bohm tree is a possibly infinite tree representing the limit of all
    computations issued from a given term. It consists of layers of
    approximations, each approximation corresponding to a head-normal form. *)
-(* First of all we shall profit of the additional structure of head normal 
+(* First of all we shall profit of the additional structure of head normal
    forms to represent variables in a better way. Every variable is represented
    by a double key Index(k,i) where k addresses upwards the hnf layer
    where the variable is declared, while i indexes in the corresponding
@@ -123,7 +123,7 @@ type bohm = | Hnf of (int * var * (bohm list)) | Future of term
    numbers intended to hold the successive arities along a bohm tree branch *)
 (* The auxiliary function lookup translates a Ref index into a display Index *)
 let future t = Future t
-  
+
 let lookup m =
   let rec look (k, j) =
     function
@@ -131,7 +131,7 @@ let lookup m =
     | n :: rest ->
         if j >= n then look ((k + 1), (j - n)) rest else Index ((k, (n - j)))
   in look (0, m)
-  
+
 (* approx : list int -> term -> bohm *)
 let approx display t =
   let rec apx (n, args) =
@@ -143,14 +143,14 @@ let approx display t =
          | a :: rest -> apx (n, rest) (subst a t))
     | App (f, x) -> apx (n, (x :: args)) f
   in apx (0, []) t
-  
+
 (* approximate : for closed terms *)
 let approximate = approx []
-  
+
 (* Remark that approximate(t) terminates iff t is defined. *)
 (* evaluate a Bohm tree to Hnf *)
 let evaluate display = function | Future bt -> approx display bt | hnf -> hnf
-  
+
 (****************)
 (* Separability *)
 (****************)
@@ -161,7 +161,7 @@ and  red (|s| a1 ... an) _False.
 
 Bohm theorem. Any two normal forms which are not eta convertible are separable.
 
-We shall now develop additional notions which are needed for the proof of 
+We shall now develop additional notions which are needed for the proof of
 Bohm's theorem.
 
 Definition. A path of length s is a sequence of positive integers:
@@ -169,27 +169,27 @@ p = Path[k1; ... ks]. *)
 type path = | Path of int list
 
 (* A path is a position in a Bohm tree. At depth i, it indicates that
-we access its ki's son, i.e. (nth bi ki-1), or if this is not possible that 
+we access its ki's son, i.e. (nth bi ki-1), or if this is not possible that
 we effect the needed eta-expansions.
 
 Let bt be an Bohm tree, pa a path.
 We say that pa is accessible in bt towards bt' modulo eta iff
-(bt',b,stack)=(access_tree ([],0) [] bt pa). 
-The function access_tree collects 
-occurrences of the first bound variable x along the path, with its arity p, 
-in argument stack:arities. 
+(bt',b,stack)=(access_tree ([],0) [] bt pa).
+The function access_tree collects
+occurrences of the first bound variable x along the path, with its arity p,
+in argument stack:arities.
 The boolean b indicates whether the head var of bt' is x or not. *)
 type arity = | Absent | Present of int and arities = arity list
 
 (* relevant : the ith var at level is outermost bound *)
 let relevant (i, level) = i = (Index ((level, 1)))
-  
+
 (* subeta : find son modulo eta possibly *)
 let subeta l k n p display =
   if k <= p
   then evaluate display (List.nth l (k - 1))
   else Hnf ((0, (Index ((1, ((n + k) - p)))), []))
-  
+
 let rec access_tree (display, level) stack hnf =
   match hnf with
   | Hnf ((n, i, args)) ->
@@ -204,25 +204,25 @@ let rec access_tree (display, level) stack hnf =
              in
                access_tree (display', (level + 1)) (inspect :: stack) b' path)
   | Future _ -> error "Access_tree expects hnf"
-  
+
 (* Let t be a closed term, bt a Bohm tree.
-   We say that path is accessible in t towards bt modulo eta 
+   We say that path is accessible in t towards bt modulo eta
    iff access t path = (bt,b,stack) for some b and stack, with: *)
 let access t = function | Path p -> access_tree ([], 0) [] (approximate t) p
-  
+
 let shape =
   function
   | Hnf ((n, i, b)) -> (n, i, (List.length b))
   | _ -> error "Not in Head Normal Form"
-  
+
 (* similar Bohm trees in Hnf form *)
 let similar (b, b') =
   let (n, i, p) = shape b
   and (n', i', p') = shape b'
   in (i = i') && ((p + n') = (p' + n))
-  
-(* Definition. Let t and t' be two closed terms, p be such that 
-(access t p) = (b,_,_) and (access t' p) = (b',_,_). 
+
+(* Definition. Let t and t' be two closed terms, p be such that
+(access t p) = (b,_,_) and (access t' p) = (b',_,_).
 We say that p distinguishes t and t' iff not (similar(B,B')).
 
 Proposition. If t and s are distinguishable by some path, then they
@@ -235,7 +235,7 @@ let tuple n =
   let rec applist =
     function | [] -> Ref 0 | n :: l -> App ((applist l), (Ref n))
   in abstract (n + 1) (applist (Util.range n))
-  
+
 let _ =
   assert
     (((tuple 3) =
@@ -249,54 +249,54 @@ let _ =
                               (Var "x2"))),
                           (Var "x3")))))))))))))
        && (((tuple 2) = _Pair) && ((tuple 0) = _I)))
-  
+
 let pi k n = (* projection combinators *)
   if n >= k then abstract n (Ref (n - k)) else error "Wrong projection"
-  
+
 let _ =
   assert (((pi 1 1) = _I) && (((pi 1 2) = _True) && ((pi 2 2) = _False)))
-  
+
 let k_ n = pi 1 (n + 1)
-  
+
 let _ = assert ((k_ 1) = _K)
-  
+
 (* constant terms *)
 let cst x n = nf (App ((k_ n), x))
-  
+
 let ff = cst _False
 and tt = cst _True
 and ii = cst _I
-  
+
 (* dupl x 3 = [x;x;x] *)
 let dupl x =
   let rec drec = function | 0 -> [] | n -> x :: (drec (n - 1)) in drec
-  
+
 let df = dupl _False
 and dt = dupl _True
 and di = dupl _I
-  
+
 (* First an exercise: semi-separability.
 Consider the head normal form t=[x1,x2, ... , xn](xi t1 ... tp).
 There exists terms a1, a2, ... , an such that (t a1 a2 ... an) ->* _I.
 Proof.
 The list [a1; a2; ... ; an] is computed by identity(n,i-1,p) below. *)
 let identity (n, i, p) = (di i) @ ((ii p) :: (di (n - i)))
-  
+
 let semi_sep t =
   let (n, ind, p) = shape (approximate t)
   in
     match ind with
     | Index ((0, i)) -> identity (n, (i - 1), p)
     | _ -> error "semi_shape expects closed term"
-  
+
 let project t context = nf (List.fold_left (fun t s -> App (t, s)) t context)
-  
-(* let _Y = <<[f]([x](f (x x)) [x](f (x x)))>> in project _Y (semi_sep _Y) 
+
+(* let _Y = <<[f]([x](f (x x)) [x](f (x x)))>> in project _Y (semi_sep _Y)
    = _I; *)
 (* Now separability *)
 let sep_base1 i i' j k f g n =
   (di (i - 1)) @ ((f j) :: ((di ((i' - i) - 1)) @ ((g k) :: (di (n - i')))))
-  
+
 let sep1 (i, i', p, p', n, n') = (* Assumes i<>i' *)
   if n >= n'
   then
@@ -311,7 +311,7 @@ let sep1 (i, i', p, p', n, n') = (* Assumes i<>i' *)
        if i < i'
        then sep_base1 i i' k p' tt ff n'
        else sep_base1 i' i p' k ff tt n')
-  
+
 (* Separating two head normal forms [x1, x2, ..., xn](x1 t1 ... tp)
    and [x1, x2, ..., xn'](x1 s1 ... sp') with p+n'<>p'+n.
  By case analysis, using the identity:
@@ -331,10 +331,10 @@ let sep2 (p, p', n, n') = (* Assumes p+n'<>p'+n *)
     if p > p'
     then if d > 0 then f (p, n) else g (p, ((n' + p) - p'))
     else if d > 0 then f (p', ((n + p') - p)) else g (p', n')
-  
+
 (* get : the i-th element of path p *)
 let get i = function | Path p -> List.nth p (i - 1)
-  
+
 (* skip : remove the i-th element of path p *)
 let skip i =
   function
@@ -345,7 +345,7 @@ let skip i =
          | dir :: path ->
              if lev = i then path else dir :: (coll_rec (lev + 1) path))
       in Path (coll_rec 1 path)
-  
+
 type item = | None | Once of (int * int) | (* i,p *) Several of int
 
 (* maxp *)
@@ -369,7 +369,7 @@ let analyse (n, n', p, p', b, b') =
     | (Absent :: st1, Absent :: st2) -> anal (lev + 1) (st1, st2)
     | _ -> error "Non similarity along path"
   in anal 1
-  
+
 (* separate: the Bohm-out algorithm; we assume the Bohm trees of t and s
 are accessible by a minimal path leading to non-similar trees *)
 let rec separate (t, s) path =
@@ -400,7 +400,7 @@ let rec separate (t, s) path =
        | Several maxp -> build_context (tuple maxp) (t, s) path)
 and build_context c (t, s) path =
   c :: (separate ((App (t, c)), (App (s, c))) path)
-  
+
 (* Well-foundedness of separate. By induction on triple(path)=(s,c,n1)
 where s=length(path), c is the number of variables at first level which have
 several levels relevant, and n1 is the number of first level variables. *)
@@ -408,12 +408,12 @@ several levels relevant, and n1 is the number of first level variables. *)
 first variable along the path, as collected by analyse. Actually this
 renaming is not always necessary; when analyse considers a set of occurrences
 (i,p) such that i<length(path) and same k at every level i, we could directly
-apply (pi k p), and get a shorther context. 
+apply (pi k p), and get a shorther context.
 
 Note that we can separate by using only pi and tuple combinators *)
 let separates context (t, s) =
   ((project t context) = _True) && ((project s context) = _False)
-  
+
 (* Searching a path separating two trees *)
 let tryfind f =
   let rec findrec =
@@ -421,7 +421,7 @@ let tryfind f =
     | [] -> error "Not separable"
     | x :: l -> (try f x with | Failure _ -> findrec l)
   in findrec
-  
+
 let rec search_path trees (dis, dis') path =
   match trees with
   | (Hnf ((n, _, l)), Hnf ((n', _, l'))) ->
@@ -436,7 +436,7 @@ let rec search_path trees (dis, dis') path =
          in tryfind check (Util.range (max p p')))
       else List.rev path
   | _ -> error "search_path expects hnfs"
-  
+
 (* Note : similarity does not depend on the display. Further we do not need
    to keep track of eta-expansions. This is an essential property of
    our representation of variables with constructor Index. *)
@@ -444,13 +444,13 @@ let rec search_path trees (dis, dis') path =
 (* separ_path : finding a path separating two closed terms *)
 let separ_path (t, s) =
   Path (search_path ((approximate t), (approximate s)) ([], []) [])
-  
-(* Loops:  
+
+(* Loops:
 separ_path(_Y,_Fix);
 separ_path(_I,_J);
 *)
 let bohm (t, s) = separate (t, s) (separ_path (t, s))
-  
+
 (*
 
  bohm(_Delta,<<[x,y](x y y)>>); (* Z *)
@@ -466,21 +466,21 @@ let bohm (t, s) = separate (t, s) (separ_path (t, s))
 let bohm_check (t, s) =
   let context = separate (t, s) (separ_path (t, s))
   in separates context (t, s)
-  
+
 let _ =
   assert
     (bohm_check
        ((Expression.parse
            (Lambda ("x", (Apply ((Apply ((Var "x"), (Var "x"))), (Var "x")))))),
         (Expression.parse (Lambda ("x", (Apply ((Var "x"), (Var "x"))))))))
-  
+
 let _ =
   assert
     (bohm_check
        ((Expression.parse (Lambda ("x", (Apply ((Var "x"), (Var "x")))))),
         (Expression.parse
            (Lambda ("x", (Apply ((Apply ((Var "x"), (Var "x"))), (Var "x"))))))))
-  
+
 let _ =
   assert
     (bohm_check
@@ -490,7 +490,7 @@ let _ =
                  (Apply ((Apply ((Apply ((Var "x"), (Var "x"))), (Var "x"))),
                     (Var "x")))))))),
         (Expression.parse (Lambda ("x", (Apply ((Var "x"), (Var "x"))))))))
-  
+
 let _ =
   assert
     (bohm_check
@@ -500,5 +500,5 @@ let _ =
               (Lambda ("y",
                  (Apply ((Apply ((Apply ((Var "x"), (Var "x"))), (Var "x"))),
                     (Var "x"))))))))))
-  
+
 

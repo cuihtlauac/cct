@@ -7,13 +7,13 @@
 (* ©2002 Institut National de Recherche en Informatique et en Automatique *)
 (**************************************************************************)
 open Util
-  
+
 open Term
-  
+
 open Expression
-  
+
 open Lambda_
-  
+
 (* Positions *)
 (*- sibling direction position -*)
 type sibling =
@@ -27,7 +27,7 @@ type sibling =
 let root : position = []
 and sons (d : direction) = List.map (cons d)
 and empty : position list = []
-  
+
 (* father brother *)
 let father =
   function | (_ : direction) :: pos -> pos | [] -> error "Root has no father"
@@ -36,7 +36,7 @@ and brother =
   | A L :: pos -> (A R) :: pos
   | A R :: pos -> (A L) :: pos
   | _ -> error "Not the son of an application"
-  
+
 type comparison = | Eq | Less | Greater | Left | Right | Inconsistent
 
 let rec compare =
@@ -51,14 +51,14 @@ let rec compare =
        | _ -> compare (u, v))
   | (F :: u, F :: v) -> compare (u, v)
   | _ -> Inconsistent
-  
+
 (* disjoint positions *)
 let disjoint u v =
   let test = compare (u, v) in (test = Left) || (test = Right)
-  
+
 (* Position u is above or to the left of v *)
 let outer u v = let test = compare (u, v) in (test = Less) || (test = Left)
-  
+
 (* Proposition. outer is a strict total ordering on mutually consistent
    positions. *)
 (* Maximal commun prefix of two consistent positions, with corresponding suffixes. *)
@@ -74,13 +74,13 @@ let factor =
     | (u, []) -> ((List.rev w), (u, []))
     | _ -> error "Inconsistent positions"
   in fact_prefix root
-  
+
 (* Number of abstractions visited by an position *)
 let transfer =
   let rec trans n =
     function | F :: u -> trans (n + 1) u | _ :: u -> trans n u | [] -> n
   in trans 0
-  
+
 (* dom : term -> position list *)
 let rec dom =
   function
@@ -89,8 +89,8 @@ let rec dom =
   | App (e1, e2) ->
       (root :: (List.map (cons (A L)) (dom e1))) @
         (List.map (cons (A R)) (dom e2))
-  
-(* dom<<[x](x [y](x y))>> = 
+
+(* dom<<[x](x [y](x y))>> =
 [[]; [F]; [F; A L]; [F; A R]; [F; A R; F]; [F; A R; F; A L]; [F; A R; F; A R]];
 *)
 (* subterm of term M at position u is subterm(M,u). *)
@@ -101,7 +101,7 @@ let rec subterm =
   | (App (e, _), A L :: u) -> subterm (e, u)
   | (App (_, e), A R :: u) -> subterm (e, u)
   | _ -> error "Position not in domain"
-  
+
 (* access combines subterm and replace *)
 let rec access =
   function
@@ -112,10 +112,10 @@ let rec access =
   | (App (l, r), A R :: u) ->
       let (s, f) = access (r, u) in (s, (fun e' -> App (l, e')))
   | _ -> error "Position not in domain"
-  
+
 (* Unlifting *)
 exception Occurs_free
-  
+
 (* This exception is raised when trying to unlift a non-lifted term *)
 let unlift1 =
   let rec unlift_check n =
@@ -127,10 +127,10 @@ let unlift1 =
     | Abs t -> Abs (unlift_check (n + 1) t)
     | App (t, u) -> App ((unlift_check n t), (unlift_check n u))
   in unlift_check 0
-  
+
 (* unlift1 (lift 1 M) = M *)
 let unlift = iter unlift1
-  
+
 (* Equality of subterms *)
 let rec eq_subterm t (u, v) =
   let (_, (u', v')) = factor (u, v)
@@ -139,14 +139,14 @@ let rec eq_subterm t (u, v) =
   in
     try (unlift (transfer u') tu) = (unlift (transfer v') tv)
     with | Occurs_free -> false
-  
+
 (******************)
 (* Beta reduction *)
 (******************)
 (* u is a (beta) redex position in term t *)
 let is_redex t u =
   match subterm (t, u) with | App ((Abs _), _) -> true | _ -> false
-  
+
 (* All redex positions in a term, in outer order *)
 let rec redexes =
   function
@@ -155,10 +155,10 @@ let rec redexes =
   | App ((Abs e), d) ->
       (root :: (sons (A L) (sons F (redexes e)))) @ (sons (A R) (redexes d))
   | App (g, d) -> (sons (A L) (redexes g)) @ (sons (A R) (redexes d))
-  
+
 (* redexes t = List.filter (is_redex t) (dom t) *)
 let is_normal t = (redexes t) = []
-  
+
 (* t[u<-s] = replace s (t,u) *)
 let replace w =
   let rec rep_rec =
@@ -169,7 +169,7 @@ let replace w =
     | (App (l, r), A R :: u) -> App (l, (rep_rec (r, u)))
     | _ -> error "Position not in domain"
   in rep_rec
-  
+
 (****************************)
 (* Reduction and conversion *)
 (****************************)
@@ -178,15 +178,15 @@ let reduce t u =
   match subterm (t, u) with
   | App ((Abs body), arg) -> replace (subst arg body) (t, u)
   | _ -> error "Position not a redex"
-  
+
 (* Reduce a sequence of redex positions *)
 let reduce_seq = List.fold_left reduce
-  
+
 (* Reduction is reflexive-transitive closure of beta-reduction. *)
 (* naive red *)
 let rec red t u = (* depth-first *)
   (u = t) || (List.exists (fun w -> red (reduce t w) u) (redexes t))
-  
+
 (* This definition works only for strongly normalisable terms, which do not
    have infinite reduction sequences. It tries to enumerate reducts of t in
    a depth-first manner, with redexes chosen in outer order. A more complete
@@ -194,20 +194,20 @@ let rec red t u = (* depth-first *)
    a semi-decision algorithm for reduction, as follows: *)
 (* All the one-step reducts of t - may contain duplicates *)
 let reducts1 t = List.map (reduce t) (redexes t)
-  
+
 let red t u =
   let rec (* breadth-first search *) redrec =
     function | [] -> false | t :: l -> (t = u) || (redrec (l @ (reducts1 t)))
   in redrec [ t ]
-  
+
 (*  red <<(!Omega (!Succ !Zero))>> <<(!Omega !One)>>;
     red <<(!Fix !K)>> <<(!K (!Fix !K))>>;
 but red <<(!Y !K)>> <<(!K (!Y !K))>>; still loops *)
 (* All the reducts of t - may not terminate *)
 let rec reducts t =
   List.fold_left (fun r s -> r @ (reducts s)) [ t ] (reducts1 t)
-  
-(* reducts _Omega; -- loops 
+
+(* reducts _Omega; -- loops
    reducts <<(!Pred' (!Succ' !Zero'))>>; returns a list of 120638 terms *)
 (* We shall see later that reduction is actually an undecidable relation. *)
 (* The following conversion relation is in the same spirit. It is based on the
@@ -226,16 +226,16 @@ let common_reduct rewrite (t, u) =
     | (qm, rm, n :: qn, rn) ->
         (List.mem n rm) || (convrec1 (qm, rm, (qn @ (rewrite n)), (n :: rn)))
   in convrec1 ([ t ], [], [ u ], [])
-  
+
 let conv t u = common_reduct reducts1 (t, u)
-  
-(* Whenever t and u are convertible (i.e. they have a common reduct), 
+
+(* Whenever t and u are convertible (i.e. they have a common reduct),
  (conv t u) will evaluate to True.
  When t and u are not convertible, (conv t u) may loop; it evaluates to False,
  when both t and u are strongly normalizing (all rewrite sequences terminate). *)
-(* conv <<(!Y !K)>> <<(!K (!Y !K))>> = True; 
+(* conv <<(!Y !K)>> <<(!K (!Y !K))>> = True;
    conv <<(!Pred' (!Succ' !Zero'))>> _Zero' = True; (* Long computation! *)
-   conv _Zero _Zero' = False; 
+   conv _Zero _Zero' = False;
    conv _Y _Fix; -- loops *)
 (* Exercice. Define versions reducts1 and reducts that compute sets of terms
 (without repetitions). *)
@@ -243,7 +243,7 @@ let conv t u = common_reduct reducts1 (t, u)
 (* Leftmost-outermost strategy *)
 (*******************************)
 exception Normal_Form
-  
+
 let outermost =
   let rec search_left u =
     function
@@ -254,10 +254,10 @@ let outermost =
         (try search_left ((A L) :: u) l
          with | Normal_Form -> search_left ((A R) :: u) r)
   in search_left root
-  
+
 (* The normal strategy *)
 let one_step_normal t = reduce t (outermost t)
-  
+
 (* An equivalent optimised definition *)
 let rec osn =
   function
@@ -269,21 +269,21 @@ let rec osn =
        | _ ->
            (try App ((osn lam1), lam2)
             with | Normal_Form -> App (lam1, (osn lam2))))
-  
+
 (* The normal strategy nf above may be seen as an optimisation of : *)
 let rec normalise t = try normalise (osn t) with | Normal_Form -> t
-  
-(* let normal_nat t = compute_nat (normalise t) in 
+
+(* let normal_nat t = compute_nat (normalise t) in
    normal_nat<<(!Add !Two !Two)>> = 4; *)
 (* The normal derivation sequence issued from a term *)
 let rec normal_sequence t =
   try let u = outermost t in let s = reduce t u in u :: (normal_sequence s)
   with | Normal_Form -> []
-  
+
 (*  List.length(normal_sequence <<(!Fact !Three)>>) = 191; *)
 (* Comparing various strategies or interpreters. *)
 (* The choice of the redex position argument of the reduce function
-   being arbitrary, we have a non-deterministic computation rule. 
+   being arbitrary, we have a non-deterministic computation rule.
    However, we shall see that the computation is ultimately determinate,
    in the sense of confluence of beta-reduction. It is fairly easy to prove
    local confluence, in the form that for any positions u and v in e,
@@ -302,8 +302,8 @@ let locals =
     | App (t, u) ->
         (List.map (cons (A L)) (loc n t)) @ (List.map (cons (A R)) (loc n u))
   in loc 0
-  
-(* All residuals of position v in term t after its reduction 
+
+(* All residuals of position v in term t after its reduction
    at redex position u are given by (residuals t u v). This is a set
    of positions of the term (reduce t u). *)
 let residuals t u =
@@ -322,11 +322,11 @@ let residuals t u =
         | (A s :: w, A s' :: w') -> if s = s' then res (w, w') else [ v ]
         | _ -> error "Position not in domain"
       in res (u, v)
-  
+
 (* Proposition. Let tr=(reduce t u).
   - If v is a redex position of t, then every position in (residuals t u v)
     is a redex position of tr.
-  - For each position w of tr, there is exactly one position 
+  - For each position w of tr, there is exactly one position
     v of t such that w is in (residuals t u v). *)
 (* Definition. Let tr=(reduce t u). We say that v is a residual redex
    position in tr iff v is an position in tr which is a residual of
@@ -347,15 +347,15 @@ fact that reduction and parallel reduction have the same reflexive-transitive
 closure. *)
 (* all_residuals by u of a set of redexes in t, represented as a list *)
 let all_residuals t u = set_extension (residuals t u)
-  
-(* Now if we represent a derivation sequence seq as a list of redex 
-   positions, we may trace the residuals of positions uu in 
+
+(* Now if we represent a derivation sequence seq as a list of redex
+   positions, we may trace the residuals of positions uu in
    the term t as (trace_residuals (t,uu) seq). *)
 let red_and_res (t, uu) v = ((reduce t v), (all_residuals t v uu))
-  
+
 let trace_residuals = List.fold_left red_and_res
-  
+
 (* v is a residual of pos in uu by reduction sequence seq issued from t *)
 let is_residual t uu seq v = List.mem v (snd (trace_residuals (t, uu) seq))
-  
+
 

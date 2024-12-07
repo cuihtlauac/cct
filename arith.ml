@@ -7,15 +7,15 @@
 (* ©2002 Institut National de Recherche en Informatique et en Automatique *)
 (**************************************************************************)
 open Util
-  
+
 open Term
-  
+
 open Expression
-  
+
 open Lambda_
-  
+
 open Examples
-  
+
 (*******************************************************************)
 (* Computability theory : Encoding primitive recursive functionals *)
 (*******************************************************************)
@@ -31,7 +31,7 @@ and (* conv <<(!K !I)>> *) _Cond =
     (Lambda ("p",
        (Lambda ("x",
           (Lambda ("y", (Apply ((Apply ((Var "p"), (Var "x"))), (Var "y")))))))))
-  
+
 (* Pairs *)
 let _Pair =
   Expression.parse
@@ -44,7 +44,7 @@ and (* conv <<[x,y,p](!Cond p x y)>> *) _Fst =
 and _Snd =
   Expression.parse
     (Lambda ("p", (Apply ((Var "p"), (Expression.unparse _False)))))
-  
+
 (* Nat : Church's natural numbers *)
 let _Zero = Expression.parse (Lambda ("s", (Lambda ("z", (Var "z")))))
 and (* same as _False *) _Succ =
@@ -54,7 +54,7 @@ and (* same as _False *) _Succ =
           (Lambda ("z",
              (Apply ((Var "s"),
                 (Apply ((Apply ((Var "n"), (Var "s"))), (Var "z")))))))))))
-  
+
 (* Church *)
 let church n =
   let s _C =
@@ -62,14 +62,14 @@ let church n =
       (Expression.parse
          (Apply ((Expression.unparse _Succ), (Expression.unparse _C))))
   in iter s n _Zero
-  
+
 (* Numbers *)
 let _One = church 1
 and _Two = church 2
 and _Three = church 3
 and _Four = church 4
 and _Five = church 5
-  
+
 (* Church's naturals are functional iterators i.e. for loops *)
 let eval_nat iter init =
   function
@@ -81,7 +81,7 @@ let eval_nat iter init =
          | _ -> error "Not a normal church natural")
       in eval_rec t
   | _ -> error "Not a normal church natural"
-  
+
 (* Some examples of use of eval_nat.
 
 value roman = eval_nat (fun s -> "|" ! s) "";
@@ -90,10 +90,10 @@ value quad n = eval_nat (fun t -> Q4(t,t,t,t)) Q (church n);
 *)
 (* Standard interpretation *)
 let compute_nat = eval_nat succ 0
-  
+
 (* normal_nat : term -> int *)
 let normal_nat n = compute_nat (nf n)
-  
+
 (* (eval_nat f x (church n)) is equivalent to (iter f n x) *)
 (* Null : Test to 0 *)
 let _Null =
@@ -103,7 +103,7 @@ let _Null =
           ((Apply ((Var "n"),
               (Apply ((Expression.unparse _K), (Expression.unparse _False))))),
           (Expression.unparse _True)))))
-  
+
 (* Addition is composition *)
 let _Add =
   Expression.parse
@@ -113,7 +113,7 @@ let _Add =
              (Lambda ("z",
                 (Apply ((Apply ((Var "m"), (Var "s"))),
                    (Apply ((Apply ((Var "n"), (Var "s"))), (Var "z")))))))))))))
-  
+
 (* normal_nat<<(!Add !Two !Two)>> = 4; *)
 (* Remark. There are many possible encodings of natural numbers in term.
 For a given encoding, there are many algorithms computing extensionally the
@@ -126,7 +126,7 @@ let _Succv =
           (Lambda ("z",
              (Apply ((Apply ((Var "n"), (Var "s"))),
                 (Apply ((Var "s"), (Var "z")))))))))))
-  
+
 (* Another addition algorithm : <<[m,n](m !Succ n)>> .
 Still another one :             <<[m,n](m !Succ [s,z](n s z))>>
 The applicative version: *)
@@ -138,18 +138,18 @@ let _Addv =
              (Lambda ("s",
                 (Lambda ("z",
                    (Apply ((Apply ((Var "n"), (Var "s"))), (Var "z")))))))))))))
-  
+
 (* Other versions obtainable by interchanging m and n, of course *)
 (* Multiplication is composition *)
 let _Mult = _B
-  
+
 (* normal_nat<<(!Mult !Five !Five)>> = 25; *)
 (* Another multiplication algorithm : <<[m,n](m (!Add n) !Zero)>> *)
 (* Exponentiation is the tranposed of application *)
 let _Exp =
   Expression.parse
     (Lambda ("m", (Lambda ("n", (Apply ((Var "n"), (Var "m")))))))
-  
+
 (* normal_nat<<(!Exp !Three !Five)>> = 243; *)
 (* Another exponentiation algorithm : <<[m,n](n (!Mult m) !One)>> *)
 (* Primitive recursion *)
@@ -173,7 +173,7 @@ let _Fact =
                        (Apply ((Expression.unparse _Snd), (Var "p"))))))))),
              (Apply ((Expression.unparse _Succ),
                 (Apply ((Expression.unparse _Fst), (Var "p")))))))))))
-  
+
 (* normal_nat<<(!Fact !Three)>> = 6; *)
 (* Fibonacci *)
 let _Fib =
@@ -197,7 +197,7 @@ let _Fib =
                            (Apply ((Expression.unparse _Snd), (Var "p"))))))),
                     (Var "fib1"))))),
              (Apply ((Expression.unparse _Fst), (Var "p")))))))))
-  
+
 (* normal_nat<<(!Fib !Five)>> = 8; *)
 (* Actually, the same idea is used to compute the predecessor *)
 (* Pred :  Kleene's predecessor *)
@@ -220,7 +220,7 @@ let _Pred =
                         (Apply ((Expression.unparse _Succ), (Var "pred"))))),
                     (Var "pred"))))),
              (Apply ((Expression.unparse _Fst), (Var "p")))))))))
-  
+
 (* >= *)
 let _Geq =
   Expression.parse
@@ -233,7 +233,7 @@ let _Geq =
                  (Apply ((Expression.unparse _K),
                     (Expression.unparse _False))))),
              (Expression.unparse _True)))))))
-  
+
 (* Going to the full type hierarchy : general arithmetical functions *)
 (* Actually, iteration is stronger than primitive recursion if we
    iterate functional values *)
@@ -244,7 +244,7 @@ let _Iter =
        (Lambda ("n",
           (Apply ((Apply ((Var "n"), (Var "f"))),
              (Apply ((Var "f"), (Expression.unparse _One)))))))))
-  
+
 (* Ackermann's function *)
 let ackerman n =
   let rec ack2 =
@@ -253,7 +253,7 @@ let ackerman n =
     | (m, 0) -> ack2 ((m - 1), 1)
     | (m, n) -> ack2 ((m - 1), (ack2 (m, (n - 1))))
   in ack2 (n, n)
-  
+
 (* ack *)
 let _Ack =
   Expression.parse
@@ -262,7 +262,7 @@ let _Ack =
           ((Apply ((Apply ((Var "n"), (Expression.unparse _Iter))),
               (Expression.unparse _Succ))),
           (Var "n")))))
-  
+
 (* normal_nat<<(!Ack !Two)>> = 7; *)
 (*********************)
 (* General recursion *)
@@ -275,7 +275,7 @@ let _Y =
        (Apply
           ((Lambda ("x", (Apply ((Var "f"), (Apply ((Var "x"), (Var "x"))))))),
           (Lambda ("x", (Apply ((Var "f"), (Apply ((Var "x"), (Var "x")))))))))))
-  
+
 (* Note that (!Y f) conv (f (!Y f)) for every term f *)
 (* Turing's fixpoint combinator *)
 let _Fix =
@@ -289,7 +289,7 @@ let _Fix =
           (Lambda ("f",
              (Apply ((Var "f"),
                 (Apply ((Apply ((Var "x"), (Var "x"))), (Var "f")))))))))))
-  
+
 (* Note that now (!Fix f) reduces to (f (!Fix f)) in normal order *)
 (* Recursive factorial *)
 let _Fact_rec =
@@ -305,7 +305,7 @@ let _Fact_rec =
                 (Apply ((Apply ((Expression.unparse _Mult), (Var "n"))),
                    (Apply ((Var "fact"),
                       (Apply ((Expression.unparse _Pred), (Var "n")))))))))))))))
-  
+
 (* Fact_rec has a wnf, but no vwnf; it has a hnf, but no nf;
    the ML definition of factorial as
    value rec fact n = if n=0 then 1 else n*(fact(n-1))
@@ -329,7 +329,7 @@ computations become undecidable. See recursion module. *)
 (* We follow the intuition from system F's representation of polymorphism :
 
    NAT = !A.(A->A)->A->A
-   LIST B = !A.(B->A->A)->A->A 
+   LIST B = !A.(B->A->A)->A->A
 *)
 (* Lists *)
 let _Nil = Expression.parse (Lambda ("c", (Lambda ("n", (Var "n")))))
@@ -341,7 +341,7 @@ and (* same as _Zero *) _Cons =
              (Lambda ("n",
                 (Apply ((Apply ((Var "c"), (Var "x"))),
                    (Apply ((Apply ((Var "l"), (Var "c"))), (Var "n")))))))))))))
-  
+
 (* list : int list -> term *)
 let rec list =
   function
@@ -356,7 +356,7 @@ let rec list =
                    (Apply ((Apply ((Expression.unparse _Ll), (Var "c"))),
                       (Var "n")))))))))
   | [] -> _Nil
-  
+
 (* Append *)
 let _Append =
   Expression.parse
@@ -366,12 +366,12 @@ let _Append =
              (Lambda ("n",
                 (Apply ((Apply ((Var "l"), (Var "c"))),
                    (Apply ((Apply ((Var "l'"), (Var "c"))), (Var "n")))))))))))))
-  
+
 (* Another possible definition of append *)
 let _Append' =
   Expression.parse
     (Lambda ("l", (Apply ((Var "l"), (Expression.unparse _Cons)))))
-  
+
 (* Every list acts like ML's List.fold_right functional *)
 let _Fold =
   Expression.parse
@@ -379,7 +379,7 @@ let _Fold =
        (Lambda ("l",
           (Lambda ("init",
              (Apply ((Apply ((Var "l"), (Var "iter"))), (Var "init")))))))))
-  
+
 (* Map *)
 let _Map =
   Expression.parse
@@ -391,7 +391,7 @@ let _Map =
                     (Apply ((Expression.unparse _Cons),
                        (Apply ((Var "f"), (Var "x"))))))))),
              (Expression.unparse _Nil)))))))
-  
+
 (* Length *)
 let _Length =
   Expression.parse
@@ -399,7 +399,7 @@ let _Length =
        (Apply
           ((Apply ((Var "l"), (Lambda ("x", (Expression.unparse _Succ))))),
           (Expression.unparse _Zero)))))
-  
+
 (* let _L = list[1;2;3] in normal_nat<<(!Length !L)>>=3; *)
 (* Pi *)
 let _Pi =
@@ -407,7 +407,7 @@ let _Pi =
     (Lambda ("l",
        (Apply ((Apply ((Var "l"), (Expression.unparse _Mult))),
           (Expression.unparse _One)))))
-  
+
 let eval_list_of_nats =
   function
   | Abs (Abs t) -> (* [c,n]t *)
@@ -419,11 +419,11 @@ let eval_list_of_nats =
          | _ -> error "Not a normal List")
       in lrec t
   | _ -> error "Not a normal List"
-  
+
 let normal_list l = eval_list_of_nats (nf l)
-  
+
 (* We recall the ML reverse function:
-value rev l = rev2 [] l 
+value rev l = rev2 [] l
 where rec rev2 acc = fun
      [ [x::l] -> rev2 [x::acc] l
      | []   -> acc
@@ -449,7 +449,7 @@ let _Rev =
       (Lambda ("l",
          (Apply ((Apply ((Expression.unparse _Rev2), (Var "l"))),
             (Expression.unparse _Nil)))))
-  
+
 (* Range *)
 let _Range =
   Expression.parse
@@ -479,7 +479,7 @@ let _Range =
                    ((Apply ((Expression.unparse _Pair),
                        (Expression.unparse _Nil))),
                    (Expression.unparse _One)))))))))))
-  
+
 (* normal_list<<(!Range !Four)>> = [1; 2; 3; 4]; *)
 (* normal_list<<(!Map !Fact (!Range !Four))>> = [1; 2; 6; 24]; *)
 (* Fact' :  An unusual definition of factorial *)
@@ -487,7 +487,7 @@ let _Fact' =
   Expression.parse
     (Apply ((Apply ((Expression.unparse _B), (Expression.unparse _Pi))),
        (Expression.unparse _Range)))
-  
+
 (* normal_nat<<(!Fact' !Three)>> = 6; *)
 (* partition p l = (l1,l2) with l1 (resp l2) the elements of l verifying p
    (resp (not p)) *)
@@ -530,7 +530,7 @@ let _Partition =
                                           (Var "l2"))))))))),
                              (Apply ((Expression.unparse _Snd), (Var "pair"))))))),
                       (Apply ((Expression.unparse _Fst), (Var "pair")))))))))))))))
-  
+
 (* normal_list<<(!Fst (!Partition (!Geq !Two) (!Range !Four)))>> = [1; 2]; *)
 (* Quicksort *)
 let _Quicksort =
@@ -561,7 +561,7 @@ let _Quicksort =
                          ((Apply ((Expression.unparse _Partition),
                              (Apply ((Expression.unparse _Geq), (Var "a"))))),
                          (Var "l")))))))))))))))
-  
+
 (* let _L=list[3;2;5;1] in normal_list<<(!Quicksort !L)>>
  = [1; 2; 3; 5]; -- (27s) *)
 (* Note that quicksort has an exponential behaviour because of normal
@@ -569,7 +569,7 @@ let _Quicksort =
    we may use the applicative evaluation strategy. *)
 (* applicative_list *)
 let applicative_list t = eval_list_of_nats (vnf t)
-  
+
 (* let _L=list[3;2;5;1] in applicative_list<<(!Quicksort !L)>>
  = [1; 2; 3; 5]; -- (2s) *)
 (* This one is much quicker; it is still exponential, though, because
@@ -577,7 +577,7 @@ the representation of data types is not adequate for simulating pattern
 matching; for instance, pred is linear instead of being constant,
 and (Geq m n) takes time m*n!2. There exist better representations of
 data objects such as natural numbers, but they blow up to exponential size
-if a proper sharing is not maintained. The de Bruijn representational 
+if a proper sharing is not maintained. The de Bruijn representational
 scheme of terms is not directly suited to shared computations.
 
 The ML computation strategy is close to the applicative strategy. However,
@@ -595,7 +595,7 @@ and _Succ' =
        (Apply
           ((Apply ((Expression.unparse _Pair), (Expression.unparse _False))),
           (Var "n")))))
-  
+
 (* Barendregt *)
 let rec barendregt n =
   if n = 0
@@ -608,11 +608,11 @@ let rec barendregt n =
                ((Apply ((Expression.unparse _Pair), (Expression.unparse _L1))),
                (Expression.unparse _L2))))
      in pair _False (barendregt (n - 1)))
-  
+
 let _Null' =
   Expression.parse
     (Lambda ("n", (Apply ((Var "n"), (Expression.unparse _True)))))
-  
+
 (* Remark that predecessor is now easy to compute: *)
 let _Pred' =
   Expression.parse
@@ -621,7 +621,7 @@ let _Pred' =
           ((Apply ((Apply ((Var "n"), (Expression.unparse _True))),
               (Expression.unparse _Zero'))),
           (Apply ((Var "n"), (Expression.unparse _False)))))))
-  
+
 (* let _One'= <<(!Succ' !Zero')>> in nf<<(!Pred' !One')>> = _Zero'; *)
 (* Exercise. Program addition and multiplication with Barendregt's naturals. *)
 (* We finish with a proposal of Michel Parigot *)
@@ -632,5 +632,5 @@ and _Succ'' =
     (Lambda ("n",
        (Lambda ("x",
           (Lambda ("s", (Apply ((Apply ((Var "s"), (Var "n"))), (Var "x")))))))))
-  
+
 

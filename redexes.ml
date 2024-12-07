@@ -7,21 +7,21 @@
 (* ©2002 Institut National de Recherche en Informatique et en Automatique *)
 (**************************************************************************)
 open Format
-  
+
 open Util
-  
+
 open Term
-  
+
 open Expression
-  
+
 open Lambda_
-  
+
 open Reduction
-  
+
 open Camlp4.PreCast
-  
+
 open Syntax
-  
+
 (* Sets of positions as marked terms *)
 (* We want to represent sets of redex positions in a term. We want these
 sets to be structured by the prefix ordering of positions. This way
@@ -51,7 +51,7 @@ let mlift n =
       | MApp (b, lam, lam') -> MApp (b, (mlift_k lam), (mlift_k lam'))
     in mlift_k
   in mlift_rec 0
-  
+
 let msubst lam =
   let rec subst_lam n =
     let rec subst_n =
@@ -64,9 +64,9 @@ let msubst lam =
       | MApp (b, lam1, lam2) -> MApp (b, (subst_n lam1), (subst_n lam2))
     in subst_n
   in subst_lam 0
-  
-(* Ex {x<-[z]z} [y](y x)  =>  [y](y [z]z) 
- (msubst (MAbs (MRef 0)) (MAbs (MApp False (MRef 0) (MRef 1))) = 
+
+(* Ex {x<-[z]z} [y](y x)  =>  [y](y [z]z)
+ (msubst (MAbs (MRef 0)) (MAbs (MApp False (MRef 0) (MRef 1))) =
                (MAbs (MApp False (MRef 0) (MAbs (MRef 0))))); *)
 (* The following just for testing *)
 (* Concrete syntax: marked terms *)
@@ -91,10 +91,10 @@ let rec mparse_env lvars =
     | MLambda (id, c) -> MAbs (mparse_env (id :: lvars) c)
     | MApply (b, c1, c2) -> MApp (b, (abstract c1), (abstract c2))
   in abstract
-  
+
 (* mparser : (concrete -> redexes)   parses closed marked terms *)
 let mparse = mparse_env []
-  
+
 (*************)
 (* Unparsing *)
 (*************)
@@ -109,20 +109,20 @@ let mconcrete free_vars =
     | MApp (b, l1, l2) ->
         MApply (b, (concrete_rec env depth l1), (concrete_rec env depth l2))
   in concrete_rec free_vars (List.length free_vars)
-  
+
 (* unmparser : marked -> concrete *)
 let unmparse = mconcrete []
-  
+
 (***********)
 (* Grammar *)
 (***********)
 module Gram = MakeGram(Lexer)
-  
+
 let marked = Gram.Entry.mk "marks"
 and mnamed = Gram.Entry.mk "mnamed"
 and lmnamed = Gram.Entry.mk "lmnamed"
 and mbinder = Gram.Entry.mk "mbinder"
-  
+
 let _ =
   let _ = (marked : 'marked Gram.Entry.t)
   and _ = (mbinder : 'mbinder Gram.Entry.t)
@@ -217,9 +217,9 @@ let _ =
                         (let x = Gram.Token.extract_string x in [ x ] :
                           'mbinder)))) ]) ]))
           ()))
-  
+
 let mark = Gram.parse_string marked (Loc.mk "From string")
-  
+
 (***********)
 (* Printer *)
 (***********)
@@ -258,7 +258,7 @@ let print_marked l =
            printf "]@]")
     in printer true
   in print_rec [] 0 l
-  
+
 (* #install_printer print_marked; *)
 (* Reduce a marked to head normal form *)
 let rec hmnf =
@@ -273,7 +273,7 @@ let rec hmnf =
         (match lam' with
          | MAbs lam -> hmnf (msubst lam2 lam)
          | _ -> MApp (false, lam', lam2))
-  
+
 (* Normal-order normal form *)
 let rec mnf =
   function
@@ -287,5 +287,5 @@ let rec mnf =
         (match lam1' with
          | MAbs lam -> mnf (msubst lam2 lam)
          | _ -> MApp (false, (mnf lam1'), (mnf lam2)))
-  
+
 
