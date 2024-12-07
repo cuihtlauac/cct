@@ -66,7 +66,7 @@ where rec expr env depth = fun
               Lambda x (expr [x::env] (depth+1) t)
  ]
 ;
-(* match <<[u][z,y][x,x'](x x' y z u)>> with
+(* match <:term<[u][z,y][x,x'](x x' y z u)>> with
     [ Abs (Abs (Abs l)) -> expression ["y";"z"] l
     | _ -> error "Parser anomaly"
     ];
@@ -109,10 +109,10 @@ and print_binder = fun
  ]
 ;
 (* Ex: 
-print_term <<([x,y](x (y [x]x))  [u](u u)  [v,w]v)>>;
+print_term <:term<([x,y](x (y [x]x))  [u](u u)  [v,w]v)>>;
 ([x0,x1](x0 (x1 [x2]x2)) [x0](x0 x0) [x0,x1]x0)
 
-match <<[z][x](z ([y](y z)))>> 
+match <:term<[z][x](z ([y](y z)))>> 
   with [ Abs l -> print_term l
        | _     -> error "Parser anomaly"
        ];

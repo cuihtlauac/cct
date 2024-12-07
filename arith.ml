@@ -28,22 +28,22 @@ open Examples;
 (************)
 
 (* Bool *)
-value _True =  <<[x,y]x>>   (* same as _K *)
-and _False = <<[x,y]y>>     (* conv <<(!K !I)>> *)
-and _Cond = <<[p,x,y](p x y)>>
+value _True =  <:term<[x,y]x>>   (* same as _K *)
+and _False = <:term<[x,y]y>>     (* conv <:term<(!K !I)>> *)
+and _Cond = <:term<[p,x,y](p x y)>>
 ;
 (* Pairs *)
-value _Pair = <<[x,y,p](p x y)>> (* conv <<[x,y,p](!Cond p x y)>> *)
-and _Fst = <<[p](p !True)>> 
-and _Snd = <<[p](p !False)>>
+value _Pair = <:term<[x,y,p](p x y)>> (* conv <:term<[x,y,p](!Cond p x y)>> *)
+and _Fst = <:term<[p](p !True)>> 
+and _Snd = <:term<[p](p !False)>>
 ;
 (* Nat : Church's natural numbers *)
-value _Zero = <<[s,z]z>> (* same as _False *)
-and _Succ = <<[n][s,z](s (n s z))>>
+value _Zero = <:term<[s,z]z>> (* same as _False *)
+and _Succ = <:term<[n][s,z](s (n s z))>>
 ;
 (* Church *)
 value church n = iter s n _Zero
-  where s _C = nf<<(!Succ !C)>>
+  where s _C = nf<:term<(!Succ !C)>>
 ;
 (* Numbers *)
 value _One = church 1
@@ -79,66 +79,66 @@ value normal_nat n = compute_nat (nf n)
 (* (eval_nat f x (church n)) is equivalent to (iter f n x) *)
 
 (* Null : Test to 0 *)
-value _Null = <<[n](n (!K !False) !True)>>
+value _Null = <:term<[n](n (!K !False) !True)>>
 ;
 (* Addition is composition *)
-value _Add = <<[m,n][s,z](m s (n s z))>>
+value _Add = <:term<[m,n][s,z](m s (n s z))>>
 ;
-(* normal_nat<<(!Add !Two !Two)>> = 4; *)
+(* normal_nat<:term<(!Add !Two !Two)>> = 4; *)
 
 (* Remark. There are many possible encodings of natural numbers in term.
 For a given encoding, there are many algorithms computing extensionally the
 same function. For instance, here is another successor algorithm, which
 normalizes its result in applicative order: *)
 
-value _Succv = <<[n][s,z](n s (s z))>>
+value _Succv = <:term<[n][s,z](n s (s z))>>
 ;
-(* Another addition algorithm : <<[m,n](m !Succ n)>> .
-Still another one :             <<[m,n](m !Succ [s,z](n s z))>>
+(* Another addition algorithm : <:term<[m,n](m !Succ n)>> .
+Still another one :             <:term<[m,n](m !Succ [s,z](n s z))>>
 The applicative version: *)
-value _Addv = <<[m,n](m !Succv [s,z](n s z))>>
+value _Addv = <:term<[m,n](m !Succv [s,z](n s z))>>
 ;
 (* Other versions obtainable by interchanging m and n, of course *)
 
 (* Multiplication is composition *)
 value _Mult = _B
 ;
-(* normal_nat<<(!Mult !Five !Five)>> = 25; *)
+(* normal_nat<:term<(!Mult !Five !Five)>> = 25; *)
 
-(* Another multiplication algorithm : <<[m,n](m (!Add n) !Zero)>> *)
+(* Another multiplication algorithm : <:term<[m,n](m (!Add n) !Zero)>> *)
 
 (* Exponentiation is the tranposed of application *)
-value _Exp = <<[m,n](n m)>>
+value _Exp = <:term<[m,n](n m)>>
 ;
-(* normal_nat<<(!Exp !Three !Five)>> = 243; *)
+(* normal_nat<:term<(!Exp !Three !Five)>> = 243; *)
 
-(* Another exponentiation algorithm : <<[m,n](n (!Mult m) !One)>> *)
+(* Another exponentiation algorithm : <:term<[m,n](n (!Mult m) !One)>> *)
 
 (* Primitive recursion *)
 (* We iterate the computation on the pair (n,fact n) *)
 
-value _Fact = <<let loop = [p] let n = (!Succ (!Fst p)) in
+value _Fact = <:term<let loop = [p] let n = (!Succ (!Fst p)) in
                                (!Pair n (!Mult n (!Snd p))) in
                 [n](!Snd (n loop (!Pair !Zero !One)))>>
 ;
-(* normal_nat<<(!Fact !Three)>> = 6; *)
+(* normal_nat<:term<(!Fact !Three)>> = 6; *)
 
 (* Fibonacci *)
-value _Fib = <<let loop = [p] let fib1 = (!Fst p)
+value _Fib = <:term<let loop = [p] let fib1 = (!Fst p)
                               in (!Pair (!Add fib1 (!Snd p)) fib1)
                in [n](!Snd (n loop (!Pair !One !One)))>>
 ;
-(* normal_nat<<(!Fib !Five)>> = 8; *)
+(* normal_nat<:term<(!Fib !Five)>> = 8; *)
 
 (* Actually, the same idea is used to compute the predecessor *)
 
 (* Pred :  Kleene's predecessor *)
-value _Pred = <<let loop = [p] let pred = (!Fst p)
+value _Pred = <:term<let loop = [p] let pred = (!Fst p)
                                in (!Pair (!Succ pred) pred) 
                 in [n](!Snd (n loop (!Pair !Zero !Zero)))>>
 ;
 (* >= *)
-value _Geq = <<[m,n](m !Pred n (!K !False) !True)>>
+value _Geq = <:term<[m,n](m !Pred n (!K !False) !True)>>
 ;
 (* Going to the full type hierarchy : general arithmetical functions *)
 
@@ -146,7 +146,7 @@ value _Geq = <<[m,n](m !Pred n (!K !False) !True)>>
    iterate functional values *)
 
 (* Functional iteration *)
-value _Iter = <<[f][n](n f (f !One))>>
+value _Iter = <:term<[f][n](n f (f !One))>>
 ;
 (* Ackermann's function *)
 value ackerman n = ack2(n,n)
@@ -157,9 +157,9 @@ where rec ack2 = fun
   ];
  
 (* ack *)
-value _Ack = <<[n](n !Iter !Succ n)>>
+value _Ack = <:term<[n](n !Iter !Succ n)>>
 ;
-(* normal_nat<<(!Ack !Two)>> = 7; *)
+(* normal_nat<:term<(!Ack !Two)>> = 7; *)
 
 
 (*********************)
@@ -170,24 +170,24 @@ value _Ack = <<[n](n !Iter !Succ n)>>
 
 (* Curry's fixpoint combinator *)
 
-value _Y = <<[f]([x](f (x x)) [x](f (x x)))>>
+value _Y = <:term<[f]([x](f (x x)) [x](f (x x)))>>
 ;
 (* Note that (!Y f) conv (f (!Y f)) for every term f *)
 
 (* Turing's fixpoint combinator *)
 
-value _Fix = <<([x,f](f (x x f)) [x,f](f (x x f)))>>
+value _Fix = <:term<([x,f](f (x x f)) [x,f](f (x x f)))>>
 ;
 (* Note that now (!Fix f) reduces to (f (!Fix f)) in normal order *)
 
 (* Recursive factorial *)
 value _Fact_rec = 
-    <<(!Fix [fact][n](!Cond (!Null n) !One (!Mult n (fact (!Pred n)))))>>
+    <:term<(!Fix [fact][n](!Cond (!Null n) !One (!Mult n (fact (!Pred n)))))>>
 ;
 (* Fact_rec has a wnf, but no vwnf; it has a hnf, but no nf;
    the ML definition of factorial as
    value rec fact n = if n=0 then 1 else n*(fact(n-1))
-   is closer to its eta-expansion <<[n](!Fact_rec n)>>; *)
+   is closer to its eta-expansion <:term<[n](!Fact_rec n)>>; *)
 
 
 (* Theorem 1. Turing completeness of lambda calculus. *)
@@ -219,35 +219,35 @@ computations become undecidable. See recursion module. *)
 *)
 
 (* Lists *)
-value _Nil = <<[c,n]n>>     (* same as _Zero *)
-and _Cons = <<[x,l][c,n](c x (l c n))>>
+value _Nil = <:term<[c,n]n>>     (* same as _Zero *)
+and _Cons = <:term<[x,l][c,n](c x (l c n))>>
 ;
 (* list : int list -> term *)
 value rec list = fun
   [ [x::l] -> let _Cx = church x and _Ll = list l in
-              <<[c,n](c !Cx (!Ll c n))>>
+              <:term<[c,n](c !Cx (!Ll c n))>>
   | []   -> _Nil
   ]
 ;
 (* Append *)
-value _Append = <<[l,l'][c,n](l c (l' c n))>>
+value _Append = <:term<[l,l'][c,n](l c (l' c n))>>
 ;
 (* Another possible definition of append *)
-value _Append' = <<[l](l !Cons)>>
+value _Append' = <:term<[l](l !Cons)>>
 ;
 (* Every list acts like ML's List.fold_right functional *)
-value _Fold = <<[iter,l,init](l iter init)>>
+value _Fold = <:term<[iter,l,init](l iter init)>>
 ;
 (* Map *)
-value _Map = <<[f,l](l [x](!Cons (f x)) !Nil)>>
+value _Map = <:term<[f,l](l [x](!Cons (f x)) !Nil)>>
 ;
 (* Length *)
-value _Length = <<[l](l [x]!Succ !Zero)>>
+value _Length = <:term<[l](l [x]!Succ !Zero)>>
 ;
-(* let _L = list[1;2;3] in normal_nat<<(!Length !L)>>=3; *)
+(* let _L = list[1;2;3] in normal_nat<:term<(!Length !L)>>=3; *)
 
 (* Pi *)
-value _Pi = <<[l](l !Mult !One)>>
+value _Pi = <:term<[l](l !Mult !One)>>
 ;
 value eval_list_of_nats = fun
   [ Abs (Abs t) (* [c,n]t *) -> lrec t
@@ -269,44 +269,44 @@ where rec rev2 acc = fun
      ];
 *)
 
-value _Rev = <<[l](!Rev2 l !Nil)>>
-where _Rev2 = <<[l](l [x,f][a](f (!Cons x a)) !I)>>
+value _Rev = <:term<[l](!Rev2 l !Nil)>>
+where _Rev2 = <:term<[l](l [x,f][a](f (!Cons x a)) !I)>>
 ;
 (* Range *)
-value _Range = <<[n](!Rev (!Fst
+value _Range = <:term<[n](!Rev (!Fst
               (n [p] let l = (!Fst p) in 
                      let m = (!Snd p) in
                      (!Pair (!Cons m l) (!Succ m)) (!Pair !Nil !One))))>>
 ;
-(* normal_list<<(!Range !Four)>> = [1; 2; 3; 4]; *)
+(* normal_list<:term<(!Range !Four)>> = [1; 2; 3; 4]; *)
  
-(* normal_list<<(!Map !Fact (!Range !Four))>> = [1; 2; 6; 24]; *)
+(* normal_list<:term<(!Map !Fact (!Range !Four))>> = [1; 2; 6; 24]; *)
 
 (* Fact' :  An unusual definition of factorial *)
-value _Fact' = <<(!B !Pi !Range)>>
+value _Fact' = <:term<(!B !Pi !Range)>>
 ;
-(* normal_nat<<(!Fact' !Three)>> = 6; *)
+(* normal_nat<:term<(!Fact' !Three)>> = 6; *)
 
 (* partition p l = (l1,l2) with l1 (resp l2) the elements of l verifying p
    (resp (not p)) *)
 
 value _Partition = 
-  <<[p,l] let fork = 
+  <:term<[p,l] let fork = 
             [x,pair] let l1 = (!Fst pair) in
                      let l2 = (!Snd pair) in 
                      (p x (!Pair (!Cons x l1) l2) (!Pair l1 (!Cons x l2))) in
           (l fork (!Pair !Nil !Nil))>>
 ;
-(* normal_list<<(!Fst (!Partition (!Geq !Two) (!Range !Four)))>> = [1; 2]; *)
+(* normal_list<:term<(!Fst (!Partition (!Geq !Two) (!Range !Four)))>> = [1; 2]; *)
 
 (* Quicksort *)
 value _Quicksort = 
-  <<(!Fix [q]let sort = [a,l]
+  <:term<(!Fix [q]let sort = [a,l]
                let p = (!Partition (!Geq a) l) in
                (!Append (q (!Fst p)) (!Cons a (q (!Snd p)))) in
              [l](l sort !Nil))>>
 ;
-(* let _L=list[3;2;5;1] in normal_list<<(!Quicksort !L)>>
+(* let _L=list[3;2;5;1] in normal_list<:term<(!Quicksort !L)>>
  = [1; 2; 3; 5]; -- (27s) *)
 
 (* Note that quicksort has an exponential behaviour because of normal
@@ -316,7 +316,7 @@ value _Quicksort =
 (* applicative_list *)
 value applicative_list t = eval_list_of_nats (vnf t)
 ;
-(* let _L=list[3;2;5;1] in applicative_list<<(!Quicksort !L)>>
+(* let _L=list[3;2;5;1] in applicative_list<:term<(!Quicksort !L)>>
  = [1; 2; 3; 5]; -- (2s) *)
 
 (* This one is much quicker; it is still exponential, though, because
@@ -340,27 +340,27 @@ by Henk Barendregt. *)
 
 (* Nat' *)
 value _Zero' = _I
-and _Succ' = <<[n](!Pair !False n)>>
+and _Succ' = <:term<[n](!Pair !False n)>>
 ;
 (* Barendregt *)
 value rec barendregt n = if n=0 then _I else pair _False (barendregt (n-1))
-  where pair _L1 _L2 = nf<<(!Pair !L1 !L2)>>
+  where pair _L1 _L2 = nf<:term<(!Pair !L1 !L2)>>
 ;
-value _Null' = <<[n](n !True)>>
+value _Null' = <:term<[n](n !True)>>
 ;
 (* Remark that predecessor is now easy to compute: *)
 
-value _Pred' = <<[n](n !True !Zero' (n !False))>>
+value _Pred' = <:term<[n](n !True !Zero' (n !False))>>
 ;
-(* let _One'= <<(!Succ' !Zero')>> in nf<<(!Pred' !One')>> = _Zero'; *)
+(* let _One'= <:term<(!Succ' !Zero')>> in nf<:term<(!Pred' !One')>> = _Zero'; *)
 
 (* Exercise. Program addition and multiplication with Barendregt's naturals. *)
 
 (* We finish with a proposal of Michel Parigot *)
 
 (* Parigot's naturals *)
-value _Zero'' = <<[s,z]z>>
-and _Succ'' = <<[n][x,s](s n x)>>
+value _Zero'' = <:term<[s,z]z>>
+and _Succ'' = <:term<[n][x,s](s n x)>>
 ;
 (* Exercise. Program addition and multiplication with Parigot's naturals. *)
 

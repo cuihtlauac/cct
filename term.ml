@@ -77,12 +77,12 @@ where rec subst_w n = fun
  ]
 ;
 (* Example: 
-  let f = <<[x][y](y [z](x z))>>
-  and x = <<[z]z>> in
+  let f = <:term<[x][y](y [z](x z))>>
+  and x = <:term<[z]z>> in
   match f with [ Abs body -> subst x body | _ -> fail() ];
 i.e. subst (Abs (Ref 0)) (Abs (App (Ref 0) (Abs (App (Ref 2) (Ref 0)))))
 = Abs (App (Ref 0) (Abs (App (Abs (Ref 0)) (Ref 0))))
-= << [y](y [z]([u]u z)) >> *)
+= <:term< [y](y [z]([u]u z)) >> *)
 
 
 (**************************)

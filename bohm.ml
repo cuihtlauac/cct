@@ -266,7 +266,7 @@ value tuple n = abstract (n+1) (applist (Util.range n))
        | [n::l] -> App (applist l) (Ref n)
        ]
 ;
-assert ((tuple 3 = <<[x1,x2,x3,x4](x4 x1 x2 x3)>>)
+assert ((tuple 3 = <:term<[x1,x2,x3,x4](x4 x1 x2 x3)>>)
      && (tuple 2 = _Pair)
      && (tuple 0 = _I))
 ;
@@ -314,7 +314,7 @@ value semi_sep t =
 value project t context = 
   nf (List.fold_left (fun t s -> App t s) t context)
 ;
-(* let _Y = <<[f]([x](f (x x)) [x](f (x x)))>> in project _Y (semi_sep _Y) 
+(* let _Y = <:term<[f]([x](f (x x)) [x](f (x x)))>> in project _Y (semi_sep _Y) 
    = _I; *)
 
 (* Now separability *)
@@ -472,14 +472,14 @@ value bohm (t,s) = separate (t,s) (separ_path (t,s))
 ;
 (*
 
- bohm(_Delta,<<[x,y](x y y)>>); (* Z *)
+ bohm(_Delta,<:term<[x,y](x y y)>>); (* Z *)
  bohm(_I,_Pair);
  bohm(_Zero,_One);
  bohm(_I,_Y);
  bohm(_S,_Fix);
- bohm(<<[u](u ^I (u ^I ^I))>>,<<[u](u ^I (u u ^I))>>);
- bohm(<<[u,v](v [w](u w))>>,<<[u,v](v [w](u u))>>);
- bohm(<<[u](u (u u u) u)>>,<<[u](u (u u [u,v,w](w u v)) u)>>);
+ bohm(<:term<[u](u ^I (u ^I ^I))>>,<:term<[u](u ^I (u u ^I))>>);
+ bohm(<:term<[u,v](v [w](u w))>>,<:term<[u,v](v [w](u u))>>);
+ bohm(<:term<[u](u (u u u) u)>>,<:term<[u](u (u u [u,v,w](w u v)) u)>>);
 
 *)
 
@@ -487,9 +487,9 @@ value bohm_check (t,s) =
   let context = separate (t,s) (separ_path (t,s)) in
   separates context (t,s)
 ;
-assert (bohm_check (<<[x](x x x)>>,<<[x](x x)>>));
-assert (bohm_check (<<[x](x x)>>,<<[x](x x x)>>));
-assert (bohm_check (<<[x,y](x x x x)>>,<<[x](x x)>>));
-assert (bohm_check (<<[x](x x)>>,<<[x,y](x x x x)>>));
+assert (bohm_check (<:term<[x](x x x)>>,<:term<[x](x x)>>));
+assert (bohm_check (<:term<[x](x x)>>,<:term<[x](x x x)>>));
+assert (bohm_check (<:term<[x,y](x x x x)>>,<:term<[x](x x)>>));
+assert (bohm_check (<:term<[x](x x)>>,<:term<[x,y](x x x x)>>));
 
 

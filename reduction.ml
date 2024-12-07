@@ -90,7 +90,7 @@ value rec dom = fun
   ]
 ;
 
-(* dom<<[x](x [y](x y))>> = 
+(* dom<:term<[x](x [y](x y))>> = 
 [[]; [F]; [F; A L]; [F; A R]; [F; A R; F]; [F; A R; F; A L]; [F; A R; F; A R]];
 *)
 
@@ -209,15 +209,15 @@ value red t u = redrec [t] (* breadth-first search *)
     | [t::l] -> (t=u) || redrec(l @ (reducts1 t))
     ]
 ;
-(*  red <<(!Omega (!Succ !Zero))>> <<(!Omega !One)>>;
-    red <<(!Fix !K)>> <<(!K (!Fix !K))>>;
-but red <<(!Y !K)>> <<(!K (!Y !K))>>; still loops *)
+(*  red <:term<(!Omega (!Succ !Zero))>> <:term<(!Omega !One)>>;
+    red <:term<(!Fix !K)>> <:term<(!K (!Fix !K))>>;
+but red <:term<(!Y !K)>> <:term<(!K (!Y !K))>>; still loops *)
 
 (* All the reducts of t - may not terminate *)
 value rec reducts t = List.fold_left (fun r s -> r@(reducts s)) [t] (reducts1 t)
 ;
 (* reducts _Omega; -- loops 
-   reducts <<(!Pred' (!Succ' !Zero'))>>; returns a list of 120638 terms *)
+   reducts <:term<(!Pred' (!Succ' !Zero'))>>; returns a list of 120638 terms *)
 
 (* We shall see later that reduction is actually an undecidable relation. *)
 
@@ -245,8 +245,8 @@ value conv t u = common_reduct reducts1 (t,u)
  (conv t u) will evaluate to True.
  When t and u are not convertible, (conv t u) may loop; it evaluates to False,
  when both t and u are strongly normalizing (all rewrite sequences terminate). *)
-(* conv <<(!Y !K)>> <<(!K (!Y !K))>> = True; 
-   conv <<(!Pred' (!Succ' !Zero'))>> _Zero' = True; (* Long computation! *)
+(* conv <:term<(!Y !K)>> <:term<(!K (!Y !K))>> = True; 
+   conv <:term<(!Pred' (!Succ' !Zero'))>> _Zero' = True; (* Long computation! *)
    conv _Zero _Zero' = False; 
    conv _Y _Fix; -- loops *)
 
@@ -290,7 +290,7 @@ value rec normalise t = try normalise (osn t)
                         with [ Normal_Form -> t ]
 ;
 (* let normal_nat t = compute_nat (normalise t) in 
-   normal_nat<<(!Add !Two !Two)>> = 4; *)
+   normal_nat<:term<(!Add !Two !Two)>> = 4; *)
 
 (* The normal derivation sequence issued from a term *)
 value rec normal_sequence t = 
@@ -299,7 +299,7 @@ value rec normal_sequence t =
          [u :: (normal_sequence s)]
      with [ Normal_Form -> [] ]
 ;
-(*  List.length(normal_sequence <<(!Fact !Three)>>) = 191; *)
+(*  List.length(normal_sequence <:term<(!Fact !Three)>>) = 191; *)
 
 (* Comparing various strategies or interpreters. *)
 
@@ -388,11 +388,11 @@ value is_residual t uu seq v =
   List.mem v (snd (trace_residuals (t,uu) seq))
 ;
 (* Important example : How a redex may have embedded residuals *)
-(* (let t = <<[u]([z](z z) [y]([x]y u))>> 
+(* (let t = <:term<[u]([z](z z) [y]([x]y u))>> 
     and seq = [[F]; [F]] 
     and r = [F; A R; F]    (* ________ *)
     in trace_residuals (t,[r]) seq) =
-   (<<[u]([x,y]([w]y u) u)>>, [[F]; [F; A L; F; F]])
+   (<:term<[u]([x,y]([w]y u) u)>>, [[F]; [F; A L; F; F]])
     (*   _________________     ^
                 _______             ^  *)
 *)

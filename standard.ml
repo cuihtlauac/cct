@@ -169,7 +169,7 @@ value is_standard = fun
   [ Der(t,s) -> is_standard_seq t (singles s) ]
 ;
 (* Examples.
-value t = <<([x](^I x) (^I ^K))>>;
+value t = <:term<([x](^I x) (^I ^K))>>;
 
 value u1 = [A L; F]  (* -> t1 = (I (I K)) *)
 and u2 = [A R]       (* -> t2 = (I K)     *)
@@ -178,7 +178,7 @@ and u3 = [];         (* -> t3 = K         *)
 is_standard_seq t [u1;u2] = True;
 is_standard_seq t [u1;u2;u3] = False;
 
-assert (let t = <<(^Fact ^Three)>> in 
+assert (let t = <:term<(^Fact ^Three)>> in 
         is_standard_seq t (normal_sequence t));
 *)
 
@@ -218,7 +218,7 @@ value standard d = sder (start_term d,standard_seq d)
 
 (* Beware. It is not true that (equiv d' d) implies that they have the same
 set of relevant redexes. Consider:
-value t = <<([x]^I (^I ^I))>> 
+value t = <:term<([x]^I (^I ^I))>> 
 and e = mark "(#[x][u]u ([u]u [u]u))"
 and e' = mark "(#[x][u]u (#[u]u [u]u))";
 value d=Der(t,[e]) and d'=Der(t,[e']);

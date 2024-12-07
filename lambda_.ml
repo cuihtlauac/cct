@@ -63,20 +63,19 @@ Quotation.add "expr" Quotation.DynAst.expr_tag expand_expr;
 Quotation.add "term" Quotation.DynAst.expr_tag expand_term; 
 Quotation.add "expr" Quotation.DynAst.str_item_tag expand_str_item_expr;
 Quotation.add "term" Quotation.DynAst.str_item_tag expand_str_item_term;
-Quotation.default.val := "term";
 
 (* Examples 
 <:expr<[x]x>>;
 - : Expression.expression = Lambda "x" (Var "x")
 <:term<[x]x>>;
 - : Term.term = Abs (Ref 0)
-<<[x](x x)>>; (* default quotation is term *)
+<:term<[x](x x)>>; (* default quotation is term *)
 - : Term.term = Abs (App (Ref 0) (Ref 0))
 
 print_term <:term<([x,y](x (y [x]x))  [u](u u)  [v,w]v)>>;
 ([x0,x1](x0 (x1 [x2]x2)) [x0](x0 x0) [x0,x1]x0)
 
 (* alpha conversion is implicit *)
-assert ( <<([x,y](x (y [x]x))  [u](u u)  [v,w]v)>>
-       = <<([x0,x1](x0 (x1 [x2]x2)) [x0](x0 x0) [x0,x1]x0)>>);
+assert ( <:term<([x,y](x (y [x]x))  [u](u u)  [v,w]v)>>
+       = <:term<([x0,x1](x0 (x1 [x2]x2)) [x0](x0 x0) [x0,x1]x0)>>);
 *)

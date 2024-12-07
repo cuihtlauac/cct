@@ -134,7 +134,7 @@ value r1 = mark "[y](#[x]x ([x]x y))"
 and r2 = mark "[y]([x]x (#[x]x y))";
 
 r1\r2=r2\r1; (* = mark "[y](#[x]x y)" *)
-Thus with t=<<[x](^I (^I x))>>,d1=Der(t,[r1]) and d2=Der(t,[r2]),
+Thus with t=<:term<[x](^I (^I x))>>,d1=Der(t,[r1]) and d2=Der(t,[r2]),
 we have end_term(d1)=end_term(d2) but not (equiv d1 d2). 
 
 However, we have:
@@ -222,7 +222,7 @@ value sder(t,s) =
 ;
 (* Note that is_single(sder(t,s)) = True; *)
 (* Example. 
-let t = <<[u1]([z](z z) [y]([x]y u1))>> 
+let t = <:term<[u1]([z](z z) [y]([x]y u1))>> 
 and s = [[F; A R; F]; [F]] in sder(t,s);
 - : Derivation.derivation = Der([x0]([x1](x1 x1) [x1]([x2]x1 x0)),
   [[x1]([x2](x2 x2) [x2](#[x3]x2 x1)); [x1](#[x2](x2 x2) [x2]x2)])
