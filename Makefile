@@ -10,9 +10,9 @@ INFOS=README ENTETE LICENSE
 
 DOC=CCT.tex biblio.bib 
 
-COMPILE=ocamlopt -pp "camlp4of" -I +camlp4 -c
+COMPILE=ocamlopt -c
 
-COMPILEI=ocamlc -pp "camlp4of" -I +camlp4 -c
+COMPILEI=ocamlc -c
 
 LINK=ocamlopt -I $(ZEN) -I +camlp4 Camlp4.cmxa
 
@@ -20,7 +20,7 @@ all: util.cmo lambda_.cmo expression.cmo term.cmo examples.cmo arith.cmo arith1.
 
 # Toplevel linking the library. 
 top: $(SOURCES:.ml=.cmo)
-	ocamlmktop -pp "camlp4o pa_extend.cmo" -I +camlp4 dynlink.cma camlp4o.cma -o cct.exe $+
+	ocamlmktop dynlink.cma -o cct.exe $+
 # CAUTION: remove .ocamlinit before calling cct.exe or use -init like below
 
 toplevel: top
