@@ -1,0 +1,16 @@
+(library
+ (name parser_menhir)
+ (modules ast parser lexer)
+ (libraries )
+)
+
+(menhir
+ (modules parser))
+
+(ocamllex
+ (modules lexer))
+
+(executable
+ (name test)
+ (modules test)
+ (libraries parser_menhir))
