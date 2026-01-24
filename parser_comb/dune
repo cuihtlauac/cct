@@ -1,0 +1,8 @@
+(library
+ (name lambda)
+ (modules parser lambda))
+
+(executable
+ (name test)
+ (modules test)
+ (libraries lambda))
