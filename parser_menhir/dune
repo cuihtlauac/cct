@@ -1,6 +1,7 @@
 (library
  (name parser_menhir)
- (modules ast parser lexer)
+ (public_name cct.parser_menhir)
+ (modules ast parser lexer helper)
  (libraries )
 )
 
@@ -14,3 +15,22 @@
  (name test)
  (modules test)
  (libraries parser_menhir))
+
+; Marked terms parser (for redexes)
+(library
+ (name parser_menhir_marked)
+ (public_name cct.parser_menhir_marked)
+ (modules ast_marked parser_marked lexer_marked helper_marked)
+ (libraries )
+)
+
+(menhir
+ (modules parser_marked))
+
+(ocamllex
+ (modules lexer_marked))
+
+(executable
+ (name test_marked)
+ (modules test_marked)
+ (libraries parser_menhir_marked))

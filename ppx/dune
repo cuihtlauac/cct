@@ -11,3 +11,12 @@
  (modules test_ppx)
  (preprocess (pps cct.ppx))
  (libraries cct_core))
+
+; PPX for marked terms (redexes)
+(library
+ (name ppx_cct_marked)
+ (public_name cct.ppx_marked)
+ (kind ppx_rewriter)
+ (modules ppx_cct_marked)
+ (preprocess (pps ppxlib.metaquot))
+ (libraries ppxlib cct.parser_menhir_marked))
