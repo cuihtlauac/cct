@@ -58,7 +58,7 @@ let rec expr_exp tok_seq =
       let* _ = ws in
       let* _ = Char.single ']' in
       let* _ = ws in
-      let* e = lexpr_exp in
+      let* e = expr_exp in
       success (Seq.fold_left (fun e v -> Lambda (v, e)) e b) in
     let apply_parens =
       let* _ = Char.single '(' in

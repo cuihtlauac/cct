@@ -9,6 +9,7 @@ open Ast
 %token RPAREN ")"
 %token COMMA ","
 %token EQUAL "="
+%token BANG "!"
 %token LET "let"
 %token IN "in"
 %token EOF
@@ -35,7 +36,9 @@ app_expr:
 simple_expr:
 | x = ID
     { Var x }
+| "!"; x = ID
+    { Antiquot x }
 | "("; e = expr; ")"
     { e }
-| "["; vars = separated_nonempty_list(",", ID); "]"; body = expr
+| "["; vars = separated_nonempty_list(",", ID); "]"; body = simple_expr
     { List.fold_right (fun v acc -> Lambda(v, acc)) vars body }

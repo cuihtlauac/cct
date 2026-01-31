@@ -1,0 +1,13 @@
+(library
+ (name ppx_cct)
+ (public_name cct.ppx)
+ (kind ppx_rewriter)
+ (modules ppx_cct)
+ (preprocess (pps ppxlib.metaquot))
+ (libraries ppxlib cct.parser_menhir))
+
+(executable
+ (name test_ppx)
+ (modules test_ppx)
+ (preprocess (pps cct.ppx))
+ (libraries cct_core))
