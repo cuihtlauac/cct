@@ -16,6 +16,7 @@ rule read = parse
 | "(" { LPAREN }
 | ")" { RPAREN }
 | "," { COMMA }
+| "!" { BANG }
 | id { ID (Lexing.lexeme lexbuf) }
 | eof { EOF }
 | _ { failwith ("Unexpected character: " ^ Lexing.lexeme lexbuf) }

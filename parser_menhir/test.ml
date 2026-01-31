@@ -11,6 +11,7 @@ let parse s =
 
 let rec to_string = function
   | Var v -> v
+  | Antiquot v -> "!" ^ v
   | Lambda (v, e) -> "[" ^ v ^ "]" ^ to_string e
   | Apply (Lambda _ as e1, e2) -> "((" ^ to_string e1 ^ ") " ^ to_string e2 ^ ")"
   | Apply (e1, e2) -> "(" ^ to_string e1 ^ " " ^ to_string e2 ^ ")"
@@ -18,6 +19,7 @@ let rec to_string = function
 let rec to_utf8_string e =
   match e with
   | Var v -> v
+  | Antiquot v -> "!" ^ v
   | Lambda _ ->
       let rec collect_vars acc =
         function
@@ -104,5 +106,7 @@ let () =
   
   let y_inner = lam "x" (app (var "f") (app (var "x") (var "x"))) in
   test "Y" (lam "f" (app y_inner y_inner));
+
+  test "Antiquot" (app (Ast.Antiquot "K") (Ast.Antiquot "I"));
 
   print_endline "=== Tests Completed ==="
